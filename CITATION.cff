@@ -1,0 +1,156 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Conjecture 1 (Three-Quarters Plus Two), its Dual-ISA 8-way exact-integer C++20/Python certificate verifiers, or its 230-theorem pure-Init Lean 4.37.0 FixedOrbitP7 formalization, please cite it as below together with the foundational and comparator prior art listed under references."
+type: software
+title: "Two Beyond Three Quarters: Sharp Transversal Bounds for Hypergraphs with the (7, 2)-Property"
+version: 1.0.0
+doi: "10.5281/zenodo.25659808"
+date-released: "2026-12-26"
+license: Apache-2.0
+authors:
+  - family-names: "Crick"
+    given-names: "Keven"
+    email: "kevencrick@icloud.com"
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    affiliation: "Independent Researcher"
+keywords:
+  - "Erdos problem 644"
+  - "property (7,2)"
+  - "hypergraph transversals"
+  - "complete s-orbit hypergraphs"
+  - "Three-Quarters Plus Two conjecture"
+  - "Fano rigidity"
+  - "seven-row binary-cover rounding"
+  - "safe projection"
+  - "Lean 4"
+references:
+  - type: article
+    title: "Small transversals in uniform hypergraphs"
+    authors:
+      - family-names: "Erdos"
+        given-names: "Paul"
+      - family-names: "Fon-Der-Flaass"
+        given-names: "Dmitry G."
+      - family-names: "Kostochka"
+        given-names: "Alexandr V."
+      - family-names: "Tuza"
+        given-names: "Zsolt"
+    journal: "Siberian Advances in Mathematics"
+    volume: 2
+    issue: 1
+    start: 82
+    end: 88
+    year: 1992
+  - type: article
+    title: "Transversals in uniform hypergraphs with property (7,2)"
+    authors:
+      - family-names: "Fon-Der-Flaass"
+        given-names: "Dmitry G."
+      - family-names: "Kostochka"
+        given-names: "Alexandr V."
+      - family-names: "Woodall"
+        given-names: "Douglas R."
+    journal: "Discrete Mathematics"
+    volume: 207
+    start: 277
+    end: 284
+    doi: "10.1016/S0012-365X(99)00114-4"
+    year: 1999
+  - type: article
+    title: "Transversals in uniform hypergraphs with property (p,2)"
+    authors:
+      - family-names: "Kostochka"
+        given-names: "Alexandr V."
+    journal: "Combinatorica"
+    volume: 22
+    start: 275
+    end: 285
+    doi: "10.1007/s004930200013"
+    year: 2002
+  - type: conference-paper
+    title: "The Complexity of Self-Dual Monotone 7-Input Functions"
+    authors:
+      - family-names: "Testa"
+        given-names: "Eleonora"
+      - family-names: "Haaswijk"
+        given-names: "Winston"
+      - family-names: "Soeken"
+        given-names: "Mathias"
+      - family-names: "De Micheli"
+        given-names: "Giovanni"
+    collection-title: "Proceedings of the International Workshop on Logic & Synthesis (IWLS)"
+    year: 2019
+  - type: software
+    title: "Bounds and Exact Values for 2-Transversals in Uniform Hypergraphs with Property (7,2)"
+    authors:
+      - family-names: "Hashimoto"
+        given-names: "Katsutoshi"
+    doi: "10.5281/zenodo.25224235"
+    year: 2026
+  - type: software
+    title: "A Four-Test Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25449552"
+    year: 2026
+  - type: software
+    title: "Unified Transversal Bounds for Erdos Problem #644 and Three-Bin Hitting-Set Dichotomies in Pure-Core Lean 4"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25495605"
+    year: 2026
+  - type: software
+    title: "An Exact Linear-Programming Barrier at 115/137 for a Local Configuration System Related to Erdos Problem #644"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25560268"
+    year: 2026
+  - type: software
+    title: "Complete Zero-Sampling Polyhedral Closure of D_{3/2} and Pure-Core Lean 4 Oracle Verification in the Three-Part Continuous Erdos #644 Model"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25633815"
+    year: 2026
+  - type: software
+    title: "Breaking the 26/31 Adaptive Barrier for Erdos Problem #644: An Unconditional Upper Bound f(k, 7) <= ceil(499k/595) + 1 via I-Disjoint Closing"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25642426"
+    year: 2026
+  - type: software
+    title: "Small Transversals from Seven to Ten Edges"
+    authors:
+      - family-names: "Lopez"
+        given-names: "Javi"
+    url: "https://github.com/Javilop/erdos-644-local-transversals"
+    year: 2026
+  - type: software
+    title: "Erdos Problem #644: Partial Results, Not a Solution"
+    authors:
+      - family-names: "Srivastava"
+        given-names: "Aarush"
+    url: "https://github.com/cartiyoungercousin/erdos644"
+    year: 2026
+  - type: software
+    title: "Partial Results on Erdos Problem 644: Upper Bounds for Uniform Hypergraphs with Properties (7,2) and (8,2)"
+    authors:
+      - family-names: "Moreno Ruiz"
+        given-names: "Fernando"
+    url: "https://github.com/f3rnandomoreno/erdos-644-transversal-bounds"
+    year: 2026
+  - type: software
+    title: "erdos-644-research: Continuous Type-Closed Templates, Support Catalogues, and Local Slope Barriers"
+    authors:
+      - name: "cubres"
+    url: "https://github.com/cubres/erdos-644-research"
+    year: 2026
+  - type: software
+    title: "An Open Record of the Erdos Problems"
+    authors:
+      - name: "Plasma AI"
+    url: "https://github.com/plasma-ai/erdos"
+    year: 2026

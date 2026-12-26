@@ -1,0 +1,26 @@
+{
+  "title": "Two Beyond Three Quarters: Sharp Transversal Bounds for Hypergraphs with the (7, 2)-Property",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Version 1.0.0. Establishes exact sharp transversal bounds tau(H) <= floor(3K/4) + 2 and unconditional continuous closure theta(H) <= 3K/4 for complete s-orbit hypergraphs with the (7, 2)-property (P_7, at-most-7 convention; exact-7 distinct edges requires |E| >= 7) at s in {1, 2, 3, 4} on an arbitrary finite number m >= 1 of disjoint vertex classes, permitting arbitrary zero coordinates and unequal edge ranks up to K. Matches these upper bounds with a universal all-s lower bound proving c*(s) >= +2 for every s >= 1 (hence exact sharpness c*(1) = c*(2) = c*(3) = c*(4) = +2): for every s >= 1 and every t >= 2 with s <= 3t + 2, the complete (4t + 1)-uniform hypergraph on n = 7t + 2 vertices partitioned as (s - 1, 7t + 3 - s) (or (7t + 2) for s = 1) has exact orbit count s, satisfies P_7 unconditionally via a first-principles zero-LP 3-Obstruction Combinatorial Fano Rigidity Theorem on Fin 7, and attains tau(H) = 3t + 2 = floor(3(4t + 1)/4) + 2, with n = 7t + 2 sharp to a single vertex (n = 7t + 3 breaks P_7 via t Fano copies plus [116, 107, 31]). Formulates Conjecture 1 (Three-Quarters Plus Two): tau(H) <= floor(3K/4) + 2 for every finite P_7 hypergraph of rank <= K (distinguished from Erdős's asymptotic f(k, 7) = (3/4 + o(1))k and from the complete s-orbit restriction, where s >= 5 and unrestricted P_7 remain open). Develops the sharp +2 unshifted proof machinery—K >= 9 rectangle bisection, unshifted Split (t3), 4-vertex Switched (w, 104 kernel-reflected switch entries for n <= 13), 8-vertex F421 (f, 2,717 local7 entries for n <= 21), the Balanced 4-Last-Row h Theorem (173 kernel-reflected balance records: 90 b = 4 + 83 b = 6), and the root u_0 = 0 vs u_0 >= 1 split (I 3 0) yielding zero-inclusive x_{i,t} <= n_i - 1 and upgraded g = -1 forced-positivity propagation on t3 and f facets—compressing the s = 4 (+2) Farkas proof tree by 109.69x (5,132,943 to 46,794 leaves, 100,270,686 to 904,601 weights [110.85x], 254.85 MB to 2.34 MB / 2.23 MiB gzip [108.94x], depth 56 to 27, max classes 9 to 8, indB = 0; 0.034 s -O3 verification on s4 / 0.065 s across all 6 certificates and 24 controls), s = 3 (+2) by 9.31x (2,765 to 297 leaves, 100% Lean kernel-verified), and s = 2 (+2) to 9 leaves (100% Lean kernel-verified). Preserves the anchor-free three-color unequal-pool safe projection (tau(proj) >= tau(H) with explicit tau-jump counterexample and <= 3s bound under 3K < 4 n_i), sharp seven-row binary-cover <= ceil(gamma) + 1 rounding (all cases c = 0..7 including c = 4 STS(7)), cyclic/transitive congestion bounds (2/3 for m in {4, 5, 6}, 1/3 for m >= 7), full zero-inclusive S_4 (+4) and S_5 (+3) single-orbit bounds, and three exact all-s obstructions (2s contraction-restoration loss, pooled-unit contraction failure from s = 22 fractionally / s = 8 integrally, and monotone subset-cost universality). Independently verified across both x86_64 and aarch64 Linux with bit-identical parity: (1) monolithic pure-Init Lean 4.37.0 library FixedOrbitP7 (230/230 public theorems across 12 modules, 6,717 lines, 0 Mathlib, 0 sorry, 0 axiom, 0 native_decide, 0 warnings, 230/230 #print axioms strictly within {propext, Classical.choice, Quot.sound}, unconditional lake env leanchecker --fresh Audit PASS on both ISAs), kernel-verifying the zero-LP combinatorial Fano-rigidity P_7 lower bound, all 104 switch and 173 balance records, the complete s = 2 (+2) (9-leaf) and s = 3 (+2) (297-leaf) proof trees plus a real 3-leaf s = 4 (+2) subtree and checkSharpTree_unsat, full 7-row rounding, safe projection, real cover_subadditive via capped addCovers, residual.cert (144/1,240), and 18/18 Lean fail-closed controls; and (2) 8-way bit-identical exact-integer verification (C++20 __int128 in -O3, UBSan+_GLIBCXX_DEBUG, ASan+UBSan plus pure-stdlib Python across both ISAs) verifying balance (173), switch (104), local7 (2,717), s2_sharp_9.cert, s3_sharp_297.cert, s4_sharp_46794.cert.gz, 392 sharpness split checks, and 24/24 C++20 fail-closed controls (42 total controls). Explicit trust boundary: the exhaustive 46,794-leaf s = 4 (+2) tree and 2,717-entry local7 table are verified 8-way outside the Lean kernel (bridged to checkSharpTree_unsat and f421_unshifted_packets), and global assembly from hypergraph P_7 to SharpCounterexample remains in the mathematical exposition.",
+  "creators": [
+    {
+      "name": "Crick, Keven",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-1705-5205"
+    }
+  ],
+  "keywords": [
+    "Erdos problem 644",
+    "property (7,2)",
+    "hypergraph transversals",
+    "complete s-orbit hypergraphs",
+    "Three-Quarters Plus Two conjecture",
+    "Fano rigidity",
+    "seven-row binary-cover rounding",
+    "safe projection",
+    "Lean 4"
+  ],
+  "license": "apache-2.0",
+  "version": "1.0.0"
+}

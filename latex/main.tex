@@ -1,0 +1,983 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.95in,headheight=14pt,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdfauthor={Keven Crick},
+  pdftitle={Two Beyond Three Quarters: Sharp Transversal Bounds for Hypergraphs with the (7, 2)-Property},
+  pdfsubject={Combinatorics (math.CO); Computer-Assisted Proofs; Formal Verification},
+  pdfkeywords={Erdos problem 644, property (7,2), hypergraph transversals, complete s-orbit hypergraphs, Three-Quarters Plus Two conjecture, Fano rigidity, seven-row rounding, safe projection, Lean 4}
+]{hyperref}
+
+% Layout hygiene: prevent overfull boxes, orphaned floats past References, and wide bib gaps
+\emergencystretch=3em
+\setlength{\parskip}{0pt}
+\raggedbottom
+\makeatletter
+\def\fps@table{htbp}
+\def\fps@figure{htbp}
+\makeatother
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\bibsep}{2pt plus 0.5pt}
+
+% Reusable table column types
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}p{4.6cm}}
+
+% Section & caption styling
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{6pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 1.5pt minus 1pt}{4pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Two Beyond Three Quarters: Sharp Transversal Bounds for $(7,2)$-Hypergraphs}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Author identity macros
+\newcommand{\KevenAuthorName}{Keven Crick}
+\newcommand{\KevenAuthorAffiliation}{Independent Researcher}
+\newcommand{\KevenAuthorEmail}{kevencrick@icloud.com}
+\newcommand{\KevenAuthorORCID}{0009-0005-1705-5205}
+\newcommand{\KevenAuthorBlock}{%
+  {\large \KevenAuthorName\par}%
+  \vspace{3pt}%
+  {\small \KevenAuthorAffiliation \quad\textperiodcentered\quad
+   \href{mailto:\KevenAuthorEmail}{\KevenAuthorEmail} \quad\textperiodcentered\quad
+   ORCID \href{https://orcid.org/\KevenAuthorORCID}{\KevenAuthorORCID}\par}%
+}
+
+% Standard macros
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\code}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\im}{im}
+
+% Palette for vector figures
+\definecolor{colBlue}{RGB}{32,84,147}
+\definecolor{colBlueFill}{RGB}{232,240,250}
+\definecolor{colTeal}{RGB}{18,116,117}
+\definecolor{colTealFill}{RGB}{228,244,242}
+\definecolor{colAmber}{RGB}{176,101,18}
+\definecolor{colAmberFill}{RGB}{253,242,226}
+\definecolor{colRed}{RGB}{165,38,48}
+\definecolor{colRedFill}{RGB}{250,232,234}
+\definecolor{colSlate}{RGB}{55,65,81}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\LARGE\bfseries Two Beyond Three Quarters:\\
+  Sharp Transversal Bounds for Hypergraphs\\
+  with the $(7, 2)$-Property\par}
+  \vspace{10pt}
+  \KevenAuthorBlock
+  \vspace{6pt}
+  {\small Version 1.0.0 \quad\textperiodcentered\quad December 26, 2026 \quad\textperiodcentered\quad DOI \doi{10.5281/zenodo.25659808} \quad\textperiodcentered\quad Concept DOI \doi{10.5281/zenodo.25659807} \quad\textperiodcentered\quad License: Apache-2.0\par}
+\end{center}
+
+\vspace{6pt}
+\begin{abstract}
+\noindent
+Let the vertex set of a finite hypergraph $\calH$ be partitioned into an arbitrary finite number $m \ge 1$ of disjoint classes $V_0,\dots,V_{m-1}$ of positive capacities $n_i$, and let $\calH$ consist of all subsets choosing $p_i^t$ vertices independently in each class $V_i$ for one of $s$ prescribed nonzero class-count vectors $p^0,\dots,p^{s-1} \in \Z_{\ge 0}^m$ of ranks at most $K$ (allowing arbitrary zero coordinates and unequal ranks). Suppose $\calH$ satisfies the $(7,2)$-property ($P_7$): every subfamily of at most seven edges admits a transversal of size at most two. This paper determines the exact sharp additive constant $c^*(s) = \sup_{\calH} (\tau(\calH) - \lfloor 3K/4 \rfloor)$ for $s \in \{1, 2, 3, 4\}$ and establishes a universal lower bound for every $s \ge 1$:
+\[
+  c^*(1) \;=\; c^*(2) \;=\; c^*(3) \;=\; c^*(4) \;=\; +2,
+  \qquad\text{and}\qquad
+  c^*(s) \;\ge\; +2 \quad \text{for every } s \ge 1.
+\]
+Specifically, for every complete $s$-orbit $P_7$ hypergraph with $s \in \{1,2,3,4\}$, arbitrary class count $m$, arbitrary zeros, and unequal ranks $\le K$, both the continuous threshold $\theta(\calH) \le 3K/4$ and the exact sharp integer bound $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2$ hold unconditionally. Conversely, for every $s \ge 1$ and every integer $t \ge 2$ with $s \le 3t + 2$, the complete $(4t+1)$-uniform hypergraph on $n = 7t + 2$ vertices partitioned as $(s-1,\, 7t+3-s)$ (or $(7t+2)$ for $s=1$) has exact orbit count $s$, attains $\tau(\calH) = 3t + 2 = \lfloor 3(4t+1)/4 \rfloor + 2$, and satisfies $P_7$ unconditionally via a first-principles zero-LP \emph{3-Obstruction Combinatorial Fano Rigidity Theorem}; capacity $n = 7t + 2$ is sharp to a single vertex ($n = 7t + 3$ breaks $P_7$ via $t$ Fano copies plus $[116,107,31]$). Motivated by the collapse of the optimal additive constant to $+2$ across $s = 1, 2, 3, 4$, we formulate \emph{Conjecture~1 (Three-Quarters Plus Two)}: $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2$ for every finite $P_7$ hypergraph of rank at most $K$.
+
+The sharp $+2$ upper bounds eliminate the earlier shifted capacity loss $N_i = n_i - 1$ through five unshifted mechanisms: a $K \ge 9$ rectangle-bisection reduction, unshifted Split (\code{t3}), $4$-vertex Switched (\code{w}, $104$ maximal tables for $n \le 13$), $8$-vertex F421 (\code{f}, $2{,}717$ \code{local7} tables for $n \le 21$), and a Balanced $4$-Last-Row \code{h} Theorem ($173$ \code{balance} tables). Splitting the minimum singleton deficit $u_0 = 0$ versus $u_0 \ge 1$ (\texttt{I 3 0}) at the root yields zero-inclusive $x_{i,t} \le n_i - 1$ and upgrades $g = -1$ forced-positivity propagation on \code{t3} and \code{f} facets (eliminating phantom $n_m = 1$ fresh classes at birth), compressing the $s = 4$ ($+2$) Farkas proof tree by $109.69\times$ ($5{,}132{,}943 \to 46{,}794$ leaves, $100{,}270{,}686 \to 904{,}601$ weights, $254.85\text{ MB} \to 2.23\text{ MiB}$ \code{.gz}, depth $56 \to 27$, max classes $9 \to 8$, \texttt{indB = 0}, $0.034\text{ s}$ \code{-O3} verify on $s = 4$ / $0.065\text{ s}$ across all six certificates and $24$ controls), $s = 3$ ($+2$) by $9.31\times$ ($2{,}765 \to 297$ leaves), and $s = 2$ ($+2$) to $9$ leaves. We also retain and integrate the anchor-free $3s$ safe projection, the sharp seven-row binary-cover $\le \lceil\gamma\rceil + 1$ rounding theorem, cyclic/transitive and full $S_4/S_5$ orbit bounds, and three exact all-$s$ obstructions ($2s$ restoration loss, pooled-unit failure from $s = 22$ fractionally / $s = 8$ integrally, and monotone subset-cost universality).
+
+All results are independently verified across both \code{x86\_64} and \code{aarch64} Linux with bit-identical parity. The monolithic pure-\code{Init} Lean~4.37.0 library \code{FixedOrbitP7} establishes $230/230$ public theorems across $12$ modules ($6{,}717$ lines; zero Mathlib, zero \code{sorry}, zero \code{axiom}, zero \code{native\_decide}, zero warnings, $100\%$ \texttt{\#print axioms} strictly in \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}, and unconditional \texttt{lake env leanchecker {-}{-}fresh Audit} PASS on both ISAs), kernel-verifying the zero-LP Fano-rigidity proof of $c^*(s) \ge +2$ from $P_7$ missing-mask definitions, all $104$ \code{switch} and $173$ \code{balance} records, the complete $s = 2$ ($+2$) ($9$-leaf) and $s = 3$ ($+2$) ($297$-leaf) proof trees plus a real $3$-leaf $s = 4$ ($+2$) subtree and \code{checkSharpTree\_unsat}, full $7$-row rounding, unequal-pool safe projection, real complete-orbit subadditivity (\code{addCovers}), \code{residual.cert} ($144/1{,}240$), and $18/18$ Lean controls. Eight-way bit-identical Dual-ISA exact-integer verification (C++20 \code{\_\_int128} in \code{-O3}, \code{UBSan+\_GLIBCXX\_DEBUG}, \code{ASan+UBSan} plus pure-stdlib Python across both ISAs) verifies all six certificates, $392$ sharpness split checks, and $24/24$ C++20 controls ($42$ total controls). Explicit trust boundary: the exhaustive $46{,}794$-leaf $s = 4$ ($+2$) tree and $2{,}717$-entry \code{local7} table are verified $8$-way outside the Lean kernel (bridged to \code{checkSharpTree\_unsat} and \code{f421\_unshifted\_packets}), global assembly from a hypergraph $P_7$ violation to \code{SharpCounterexample} remains in the mathematical exposition, $P_7$ uses the at-most-$7$ convention, and both $s \ge 5$ and unrestricted Erd\H{o}s Problem~\#644 remain open.
+\end{abstract}
+
+\section{Introduction, Prior Art, and Statement of Main Results}
+\label{sec:intro}
+
+A hypergraph $\calH$ satisfies the \emph{$(r,2)$-property} (denoted $P_r$) if every subfamily of at most $r$ edges admits a transversal (hitting set) of size at most two. Let $f(k, r)$ denote the maximum transversal number $\tau(\calH)$ over all $k$-uniform hypergraphs with property $P_r$. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{EFKT1992} initiated the systematic study of $f(k, r)$ and asked whether $f(k, 7) = (\frac{3}{4} + o(1))k$ (Erd\H{o}s Problem~\#644~\cite{BloomErdos644}). Already for $k = 4t + 1$ ($t \ge 2$), the complete $(4t+1)$-uniform hypergraph on $n = 7t + 2$ vertices has transversal number $\tau(\calH) = 3t + 2 = \lfloor 3k/4 \rfloor + 2$ (two above $\lfloor 3k/4 \rfloor$, improving by $+2$ over the familiar $k = 4m$, $n = 7m - 1$ benchmark $\tau = 3m = 3k/4$).
+
+For unrestricted $k$-uniform $P_7$ hypergraphs, Fon-Der-Flaass, Kostochka, and Woodall~\cite{FDFKW1999} established $f(k, 7) \le 6k/7 + O(1)$ (see also Kostochka~\cite{Kostochka2002} for general $P_r$). Recent computational and formal-verification work on Problem~\#644 has pushed unrestricted local upper bounds downward through a sequence of sharp linear-programming and colouring refinements: Hashimoto~\cite{Hashimoto2026} (small-$k$ exact values and bounds), our four-test $37/44$ bound~\cite{Crick2026FourTest} and unified pure-core Lean~4 bounds~\cite{Crick2026Unified}, Moreno~Ruiz~\cite{MorenoRuiz2026} ($157/187$ slope and integer colour lemma), our exact $115/137$ local LP-relaxation barrier~\cite{Crick2026Barrier}, Srivastava~\cite{Srivastava2026} ($m < y$ trace-gap observation and $156.9k/187 + O(1)$ Lean proof), Lopez~\cite{Lopez2026} (full Lean proofs in \code{formal/families/} for arbitrary uniform families at $r \in \{7,8,9,10\}$, establishing $f(k,7) \le \lceil 73k/87 \rceil + 1$), and a companion preprint~\cite{Crick2026FourNinetyNine} announcing a two-stage $73/87 \to 26/31 \to 499/595$ reduction (currently under repair for a proof gap in its partial-avoidance cover inequality for $t > 0$ affecting both stages, and not used anywhere in the present paper). Parallel barrier studies by Plasma~AI~\cite{PlasmaAI2026} and \code{cubres}~\cite{cubres2026} (building on the $715$ nontrivial maximal self-dual monotone $7$-input functions classified by Testa et al.~\cite{Testa2019}) clarified why local few-edge LP relaxations stall well above $3/4$.
+
+A complementary structural line studies \emph{complete type-closed (class-symmetric) $P_7$ hypergraphs}, where every edge realizing an allowed vertex-class incidence vector is present in $\calH$. In our companion note~\cite{Crick2026D32}, we closed $100\%$ of the compact three-part continuous template domain $D_{3/2} = \{(a,b,c) : 0 < a \le b \le c \le 3/2\}$ under $\tau^* \le 3/4$. That earlier result fixed $m = 3$ vertex classes, required positive capacities without arbitrary zero-coordinate strata, and treated only the continuous threshold $\tau^*$.
+
+The present paper removes all three restrictions simultaneously in the \emph{fixed-orbit} setting---allowing an \emph{arbitrary finite number $m \ge 1$ of vertex classes}, \emph{arbitrary zero coordinates} in every profile, and \emph{unequal edge ranks bounded by $K$}---and resolves the exact finite additive constant for every $s \in \{1, 2, 3, 4\}$. Define, for each integer $s \ge 1$, the optimal complete-$s$-orbit additive overhead
+\[
+  c^*(s) \;=\; \sup_{\calH} \Bigl(\tau(\calH) - \left\lfloor \frac{3K}{4} \right\rfloor\Bigr)
+\]
+over all finite complete $s$-orbit $P_7$ hypergraphs $\calH$ of rank at most $K \ge 1$. Earlier shifted capacity-contraction trees yielded the growing ladder $\tau(\calH) \le \lfloor 3K/4 \rfloor + s + 1$ ($+2, +3, +4, +5$ for $s = 1, 2, 3, 4$). Here we eliminate that linear drift completely for $s = 1..4$, establishing exact sharpness $c^*(1) = c^*(2) = c^*(3) = c^*(4) = +2$ matched by a universal all-$s$ lower bound $c^*(s) \ge +2$.
+
+\begin{theorem}[Main Theorem 1: Exact Sharpness $c^*(1) = c^*(2) = c^*(3) = c^*(4) = +2$]
+\label{thm:main}
+Let $\calH$ be a complete $s$-orbit hypergraph on an arbitrary finite number $m \ge 1$ of disjoint vertex classes of positive integer capacities $n_0,\dots,n_{m-1}$, defined by $s \in \{1, 2, 3, 4\}$ nonzero class-count vectors $p^0,\dots,p^{s-1} \in \Z_{\ge 0}^m$ satisfying $0 \le p_i^t \le n_i$ and $0 < \sum_{i=0}^{m-1} p_i^t \le K$ (zero coordinates and unequal ranks permitted).
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Continuous closure.)} Under continuous $P_7$ (no rational bad seven with globally pairwise-intersecting nonempty missing masks), the disjunctive threshold infimum satisfies
+  \[
+    \theta(\calH) \;\le\; \frac{3K}{4}.
+  \]
+  \item \textup{(Exact sharp finite integer bound.)} Under finite $P_7$ (every subfamily of at most seven edges has a transversal of size at most two), for every $K \ge 1$ and every $s \in \{1, 2, 3, 4\}$,
+  \[
+    \tau(\calH) \;\le\; \left\lfloor \frac{3K}{4} \right\rfloor + 2.
+  \]
+  By Theorem~\ref{thm:lower}, this bound is sharp for every $s \in \{1, 2, 3, 4\}$, yielding
+  \[
+    c^*(1) \;=\; c^*(2) \;=\; c^*(3) \;=\; c^*(4) \;=\; +2.
+  \]
+  \item \textup{(Independent one-unit and shifted transfers.)} Independently of the unshifted sharp $+2$ trees, part~\textup{(a)} combined with the sharp seven-row binary-cover rounding theorem \textup{(Theorem~\ref{thm:rounding})} gives $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2s$, and the shifted $N_i = n_i - 1$ trees independently establish $\tau(\calH) \le \lfloor 3K/4 \rfloor + s + 1$.
+\end{enumerate}
+If $P_7$ is instead quantified only over seven \emph{distinct} edges, parts~\textup{(b)} and~\textup{(c)} hold whenever $\abs{\calH} \ge 7$; for $\abs{\calH} \le 6$, the direct bound $\tau(\calH) \le 6$ applies (and is tight at $K = 1$ for six distinct singleton edges).
+\end{theorem}
+
+\begin{theorem}[Main Theorem 2: Universal All-$s$ Fano-Parity Sharpness Lower Bound, $c^*(s) \ge +2$]
+\label{thm:lower}
+For every integer $s \ge 1$ and every integer $t \ge 2$ with $s \le 3t + 2$, let $K = 4t + 1$ and $n = 7t + 2$, and partition $n$ vertices into two classes of sizes $(s - 1,\, 7t + 3 - s)$ (or a single class $(7t + 2)$ when $s = 1$). Let $\calH_{s,t}$ be the complete $K$-uniform hypergraph on all $s$ profiles $(j,\, K - j)$ for $0 \le j \le s - 1$. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item $\calH_{s,t}$ is a complete $s$-orbit hypergraph with \emph{exact} profile count $s$ (every $K$-subset of the $n$ vertices belongs to $\calH_{s,t}$);
+  \item $\calH_{s,t}$ satisfies property $P_7$ unconditionally (no $7$-tuple of $(4t+1)$-subsets of $7t+2$ vertices has pairwise-intersecting nonempty missing masks);
+  \item its exact transversal number is
+  \[
+    \tau(\calH_{s,t}) \;=\; n - K + 1 \;=\; 3t + 2 \;=\; \left\lfloor \frac{3K}{4} \right\rfloor + 2,
+  \]
+  so $c^*(s) \ge +2$ for every $s \ge 1$ (attained infinitely often in $K = 4t + 1$); and
+  \item capacity $n = 7t + 2$ is sharp to a single vertex: at $n = 7t + 3$, $t$ copies of the seven Fano missing lines together with the three masks $[116, 107, 31]$ form a pairwise-intersecting $17$-vertex (in general $(7t+3)$-vertex) bad seven with uniform row load $4t + 1$, violating $P_7$.
+\end{enumerate}
+\end{theorem}
+
+The collapse of the additive constant to the uniform value $+2$ across $s = 1, 2, 3, 4$, matched by the single-orbit Fano-parity barrier $+2$ for every $s \ge 1$, suggests that $+2$ is not an artifact of small orbit counts at all, motivating our central conjecture.
+
+\begin{center}
+\fcolorbox{colBlue}{colBlueFill}{%
+\begin{minipage}{0.93\textwidth}
+\vspace{3pt}
+\begin{conjecture}[Three-Quarters Plus Two]
+\label{conj:plus-two}
+For every finite hypergraph $\calH$ of rank at most $K$ with the $(7, 2)$-property ($P_7$),
+\[
+  \tau(\calH) \;\le\; \left\lfloor \frac{3K}{4} \right\rfloor + 2.
+\]
+\end{conjecture}
+\vspace{2pt}
+\end{minipage}}
+\end{center}
+
+\begin{remark}[Distinction Between General Conjecture~1, Fixed-$s$ Complete Orbits, and Erd\H{o}s \#644]
+\label{rem:scope}
+Conjecture~\ref{conj:plus-two} strengthens Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza's asymptotic question $f(k,7) = (\tfrac{3}{4} + o(1))k$~\cite{EFKT1992,BloomErdos644} to a sharp uniform additive constant $+2$ valid for all finite $P_7$ hypergraphs of rank $\le K$. Restricted to complete $s$-orbit $P_7$ hypergraphs, Conjecture~\ref{conj:plus-two} asserts $c^*(s) = +2$ for every $s \ge 1$. Theorems~\ref{thm:main} and~\ref{thm:lower} establish this exact equality for $s \in \{1, 2, 3, 4\}$ and the lower bound $c^*(s) \ge +2$ for all $s \ge 1$; both complete $s$-orbit families at $s \ge 5$ and unrestricted $P_7$ hypergraphs (including Erd\H{o}s Problem~\#644) remain open. Even the weaker all-$s$ continuous question---whether $\theta(\calH) \le 3K/4$ for every fixed $s \ge 1$---remains open and, by Corollary~\ref{cor:transfer}, would already imply $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2s$ and hence $\tau(\calH) \le (\frac{3}{4} + o(1))K$ whenever $s = o(K)$.
+\end{remark}
+
+Table~\ref{tab:summary} summarizes the full landscape of theorems, compression breakthroughs, structural primitives, symmetry companions, and exact obstructions established in this paper, and Figure~\ref{fig:pipeline} illustrates the modular architecture connecting them.
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of unconditional theorems, structural compression results, primitives, symmetry companions, and exact obstructions established in this manuscript.}
+\label{tab:summary}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{4.2cm}Y@{}}
+\toprule
+\textbf{Result} & \textbf{Exact Bound / Statement} & \textbf{Proof Method \& Verification Tier} \\
+\midrule
+$s = 1$ (Thm.~\ref{thm:main}, \S\ref{sec:s12}) & $\theta \le 3K/4$,\quad $\tau \le \lfloor 3K/4\rfloor + 2$ (sharp: $c^*(1)=+2$) & Hand proof from $P_7$; algebraic heavy-class core + $7m-1$ identities in \code{SmallOrbits.lean}. \\
+$s = 2$ (Thm.~\ref{thm:main}, \S\ref{sec:sharp}) & $\theta \le 3K/4$,\quad $\tau \le \lfloor 3K/4\rfloor + 2$ (sharp: $c^*(2)=+2$) & \textbf{$100\%$ Lean kernel-verified} $9$-leaf sharp tree (\code{SharpCerts.lean}: $14$ nodes, $53$ wts) + hand $+3$ proof (\code{SmallOrbits.lean}). \\
+$s = 3$ (Thm.~\ref{thm:main}, \S\ref{sec:sharp}) & $\theta \le 3K/4$,\quad $\tau \le \lfloor 3K/4\rfloor + 2$ (sharp: $c^*(3)=+2$) & \textbf{$100\%$ Lean kernel-verified} $297$-leaf sharp tree ($9.31\times$ compressed; $376$ nodes, $3{,}304$ wts, \code{SharpCerts.lean}) + \code{balance}/\code{switch} tables. \\
+$s = 4$ (Thm.~\ref{thm:main}, \S\ref{sec:sharp}) & $\theta \le 3K/4$,\quad $\tau \le \lfloor 3K/4\rfloor + 2$ (sharp: $c^*(4)=+2$) & \textbf{$109.69\times$ compressed} $46{,}794$-leaf tree ($57{,}222$ nodes, $904{,}601$ wts, $2.23\text{ MiB}$ \code{.gz}, \code{indB=0}), $8$-way Dual-ISA C++20/Python verified, bridged to \code{SharpTree.lean} + $3$-leaf Lean subtree. \\
+Universal Lower Bound (Thm.~\ref{thm:lower}, \S\ref{sec:fano}) & $c^*(s) \ge +2$ for all $s \ge 1$ ($n=7t+2$, $K=4t+1$); $7t+3$ breaks $P_7$ & \textbf{$100\%$ Lean kernel-proved} from $P_7$ missing masks via zero-LP $3$-Obstruction Fano Rigidity (\code{SharpLowerBound.lean}, $35$ thms) + \code{nc18}. \\
+$3s$ Safe Projection (Thm.~\ref{thm:proj}, \S\ref{sec:proj}) & Delete all $n_i \ge 3p_i^{\max}$; $\tau(\calH')\ge\tau(\calH)$; $\le 3s$ ($3K < 4n_i$) & $100\%$ kernel-proved in pure-\code{Init} Lean~4.37.0 (\code{SafeProjection.lean}, $25$ thms, incl.\ $\tau$-jump counterex.) + exact checks ($301$ partitions). \\
+$7$-Row Rounding (Thm.~\ref{thm:rounding}, \S\ref{sec:rounding}) & $\mathrm{IP} \le \lceil \gamma \rceil + 1$ (sharp on Fano: $3$ vs.\ $\lceil 7/4\rceil$) & $100\%$ kernel-proved in pure-\code{Init} Lean~4.37.0 (\code{Rounding.lean}, $40$ thms, all $c=0..7$ incl.\ $c=4$ $\mathrm{STS}(7)$) + $+2s$/$+6s$ transfers. \\
+Cyclic \& $S_4/S_5$ Orbits (\S\ref{sec:sym}) & $\theta \le \frac{2}{3}K$ ($m\in\{4,5,6\}$), $\frac{1}{3}K$ ($m\ge 7$); $S_4$ ($+4$), $S_5$ ($+3$) & Hand congestion proof ($b_7(G)$); zero-inclusive $S_4$ ($262$ leaves, $1{,}048$ duals) and $S_5$ ($12$ tables, $50$ duals). \\
+Three Obstructions (\S\ref{sec:obstructions}) & Exact $2s$ loss; pooled unit fails $s\ge 22$ ($8$ int.); subset-cost universality & Explicit infinite uniform $P_7$ families + exact rational/integer checks (Thms.~\ref{thm:obs-2s}--\ref{thm:obs-univ}) + $\le 3$-block certificate (Prop.~\ref{prop:3block}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=#1, fill=#1Fill, rounded corners=3pt, thick, align=center,
+              font=\footnotesize, inner sep=5.5pt, minimum height=1.35cm},
+  arr/.style={-{Stealth[length=6pt,width=4.5pt]}, thick, colSlate}
+]
+  % Top row: Model -> Primitives & Unshifted Menu -> Compressed Sharp Trees
+  \node[box=colBlue, text width=3.45cm] (model) at (0, 0.20)
+    {\textbf{Complete $s$-Orbit Model}\\
+     Arbitrary $m$ classes, zeros,\\
+     unequal ranks $\le K$, $P_7$};
+
+  \node[box=colTeal, text width=4.05cm] (prim) at (5.15, 1.38)
+    {\textbf{Primitives (\S\ref{sec:primitives})}\\
+     $3s$ Safe Projection \&\\
+     $7$-Row $\lceil\gamma\rceil+1$ Rounding};
+
+  \node[box=colTeal, text width=4.05cm] (menu) at (5.15, -1.05)
+    {\textbf{Unshifted $+2$ Menu (\S\ref{sec:sharp})}\\
+     $K\ge 9$, \code{balance} ($173$), \code{switch} ($104$),\\
+     \code{local7} ($2{,}717$), root $u_0 \ge 1$ split};
+
+  \node[box=colBlue, text width=3.95cm] (tree) at (10.55, 0.20)
+    {\textbf{$109.69\times$ Sharp Trees (\S\ref{sec:sharp})}\\
+     $s=2$ ($9$, Lean), $s=3$ ($297$, Lean),\\
+     $s=4$ ($46{,}794$, $8$-way Dual-ISA)};
+
+  % Bottom row: Fano Rigidity -> Exact Sharpness -> Conjecture 1 & Obstructions
+  \node[box=colAmber, text width=3.45cm] (fano) at (0, -3.75)
+    {\textbf{Fano Rigidity (\S\ref{sec:fano})}\\
+     Zero-LP $3$-Obstruction proof\\
+     $\implies c^*(s) \ge +2$ ($\forall s \ge 1$)};
+
+  \node[box=colTeal, text width=4.05cm] (thm) at (5.15, -3.75)
+    {\textbf{Exact Sharpness $s=1..4$}\\
+     $c^*(1)=c^*(2)=c^*(3)=c^*(4)=+2$\\
+     $230/230$ Lean + $42$ controls};
+
+  \node[box=colRed, text width=3.95cm] (obs) at (10.55, -3.75)
+    {\textbf{Frontier (\S\ref{sec:obstructions})}\\
+     Conjecture~1 ($\lfloor 3K/4\rfloor + 2$)\\
+     vs.\ $2s$, $s\ge 22$, \& subset-cost\\
+     obstructions ($s \ge 5$ open)};
+
+  \draw[arr] (model.east) -- ++(0.35,0) |- (prim.west);
+  \draw[arr] (model.east) -- ++(0.35,0) |- (menu.west);
+  \draw[arr] (prim.east) -- ++(0.35,0) |- ([yshift=7pt]tree.west);
+  \draw[arr] (menu.east) -- ++(0.35,0) |- ([yshift=-7pt]tree.west);
+  \draw[arr] (fano.east) -- (thm.west);
+  \draw[arr] (tree.south) -- (10.55,-2.35) -| (thm.north);
+  \draw[arr] (thm.east) -- (obs.west);
+\end{tikzpicture}
+\caption{Modular proof pipeline from the arbitrary-class zero-inclusive complete $s$-orbit $P_7$ model to exact sharpness $c^*(1)=c^*(2)=c^*(3)=c^*(4)=+2$, the universal all-$s$ Fano-parity lower bound $c^*(s) \ge +2$, the $109.69\times$ compressed $s = 4$ ($+2$) tree, Conjecture~1 (Three-Quarters Plus Two), and the all-$s$ obstruction frontier.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{The Complete \texorpdfstring{$s$}{s}-Orbit \texorpdfstring{$P_7$}{P7} Model and Six-Family Common-Mask Menu}
+\label{sec:menu}
+
+\subsection{Disjunctive thresholds and globally compatible bad sevens}
+
+Let $[m]_0 = \{0, 1, \dots, m-1\}$ index $m \ge 1$ disjoint finite vertex classes $V_0, \dots, V_{m-1}$ of positive capacities $n_i = \abs{V_i} > 0$. An \emph{edge-type profile} is a nonzero vector $p^t = (p_0^t, \dots, p_{m-1}^t)$ with $0 \le p_i^t \le n_i$ for every $i$ and $0 < \sum_{i=0}^{m-1} p_i^t \le K$. A coordinate $i$ is \emph{active} for type $t$ if $p_i^t > 0$ and \emph{inactive} if $p_i^t = 0$. The hypergraph $\calH$ is \emph{complete} on the type set $U = \{0, \dots, s-1\}$ if its edge set consists of all subsets $E \subseteq \bigcup_i V_i$ such that $(\abs{E \cap V_0}, \dots, \abs{E \cap V_{m-1}}) = p^t$ for some $t \in U$. An empty family ($s = 0$) has $\tau = 0$.
+
+For any assignment $f : U \to [m]_0$ mapping each type $t$ to an active class ($p_{f(t)}^t > 0$), define
+\begin{equation}
+\label{eq:cost}
+  C_d(f) \;=\; \sum_{i \in \im f} \Bigl( n_i - \min_{t : f(t) = i} p_i^t + d \Bigr),
+  \qquad d \in \{0, 1\}.
+\end{equation}
+Define the \emph{continuous disjunctive threshold} $\theta(\calH) = \min_f C_0(f)$ (valid for rational or real data) and the \emph{exact finite transversal number} $\tau(\calH) = \min_f C_1(f)$ (for integer data). Notice that $\theta(\calH)$ is a disjunctive class-depletion infimum and is distinct from the ordinary fractional hitting-set LP.
+
+\begin{proposition}[Exact Assignment and Partition-Closure Identities]
+\label{prop:cost}
+For every complete $s$-orbit hypergraph $\calH$ with integer data, $\tau(\calH) = \min_f C_1(f)$. Equivalently, setting
+\[
+  c_d(A) \;=\; \min_{i :\, \forall t \in A,\, p_i^t > 0}
+               \Bigl( n_i - \min_{t \in A} p_i^t + d \Bigr)
+  \quad (\varnothing \neq A \subseteq U),
+  \qquad
+  c_d(\varnothing) = 0,
+\]
+with $\min \varnothing = +\infty$, the partition closure $F_d(A) = \min_{\calP} \sum_{B \in \calP} c_d(B)$ over partitions $\calP$ of $A$ satisfies $F_1(U) = \tau(\calH)$ and $F_0(U) = \theta(\calH)$, and is the greatest subadditive minorant of $c_d$ vanishing at $\varnothing$.
+\end{proposition}
+
+\begin{proof}
+A vertex set $T$ with $x_i = \abs{T \cap V_i}$ misses some edge of type $t$ if and only if $n_i - x_i \ge p_i^t$ for every $i$, since edges choose vertices independently across classes. Thus $T$ hits every edge of type $t$ if and only if there is an active class $i$ with $x_i \ge n_i - p_i^t + 1$. Assigning each $t \in U$ to one such class $i = f(t)$ and taking the maximum required expenditure in each used class yields $\sum_i x_i \ge C_1(f)$, while any assignment $f$ defines a valid transversal of size $C_1(f)$. For the continuous infimum, arbitrarily small positive increments in each used class yield $C_0(f)$. The fibers of an optimal assignment form a partition whose sum of block costs $c_d(B)$ is at most $C_d(f)$; conversely, choosing a minimizing class for each block $B$ in a finite-cost partition and merging blocks that select the same class replaces a sum by a maximum, so $F_d(U) = \min_f C_d(f)$. Taking the capped coordinatewise sum of two covers (\code{Model.lean}: \code{addCovers}, \code{cover\_subadditive}) shows that $F_d$ is monotone and subadditive.
+\end{proof}
+
+A \emph{rational bad seven} consists of seven allowed type labels $t(0), \dots, t(6) \in U$ (repetitions permitted) together with, in each class $i$, nonnegative rational masses on subsets $M \subseteq [7]_0$ of total mass $n_i$, where a subset $M$ records the rows \emph{missed} by a vertex (encoded as a $7$-bit integer mask with bit $j$ set iff $j \in M$). The occupied row marginals (mass on masks with bit $j$ equal to $0$) must equal $p_i^{t(j)}$, and across \emph{all} classes simultaneously the union of positive-mass missing masks must be nonempty and pairwise intersecting (including self-pairs: $M_1 \cap M_2 \neq \varnothing$). Two vertices with disjoint missing masks form a two-cover of the seven rows; hence an integer bad seven is equivalent to failure of $P_7$ (under the at-most-seven convention, since repetitions pad any smaller bad subfamily to seven rows).
+
+\begin{lemma}[Dominate, Fill, and Trim]
+\label{lem:trim}
+Suppose in every class $i$ one allocates total mass at most $n_i$ on a single globally pairwise-intersecting family $\mathcal{M}$ of nonempty $7$-bit missing masks so that each row marginal is at least $p_i^{t(j)}$. Then $\calH$ admits a rational bad seven (and an integer bad seven if all masses and data are integral).
+\end{lemma}
+
+\begin{proof}
+Place unused capacity $n_i - \sum_{M} w_{i,M}$ on the all-missing mask $127 = [7]_0$, which intersects every nonempty mask. Then reduce excess occupancy on each row $j$ separately by moving the excess mass from masks missing bit $j = 0$ to the enlarged mask $M \cup \{j\}$ (splitting atoms as required). Every new mask contains its predecessor, so pairwise intersection persists across all classes (mechanized in Lean as \code{Constructions.lean}: \code{supersets\_preserve\_intersection}).
+\end{proof}
+
+\begin{example}[Baseline $3/4$ Slope Witness at $s = 1$]
+\label{ex:sharp34}
+For every integer $m \ge 1$, take a single class ($n_0 = 7m - 1$) and one profile $p^0 = (4m)$ ($s = 1$, $K = 4m$). Then $\tau(\calH) = (7m-1) - 4m + 1 = 3m = \frac{3}{4}K$. In any seven edges with no two-cover, no vertex can lie in $5$ or more edges (else one additional vertex hits the remaining $\le 2$ edges), yet $28m > 4(7m-1) = 28m - 4$; hence $P_7$ holds. Increasing capacity to $7m$ yields an integer bad seven via $m$ copies of each of the seven Fano missing lines $F = (7, 25, 97, 42, 82, 76, 52)$ (\code{SmallOrbits.lean}: \code{sharpness\_7m\_minus\_1}). Section~\ref{sec:fano} sharpens this baseline by two full vertices to $\tau = \lfloor 3K/4 \rfloor + 2$ for every $s \ge 1$.
+\end{example}
+
+\subsection{The six-family common-mask menu}
+
+Every computer-assisted closure in Sections~\ref{sec:s14}--\ref{sec:sharp} draws strictly from six homogeneous constructions, each using one fixed compatible mask list and row labeling across all classes. Suppress the class index and write $n$ for capacity and $p, q, r$ for the entries of the selected types in that class. Put $D = [25, 97, 42, 82, 76, 52]$ (the six Fano missing lines other than $7$) and $Z = [15, 23, 39, 71]$ (the four masks missing $\{0,1,2\}$ plus one of $\{3,4,5,6\}$). Direct bitwise inspection confirms that all masks within each construction, together with $127$, are pairwise intersecting. Table~\ref{tab:menu} collects all six constructions, their continuous facets, their shifted gains at $N = n - 1$, and their unshifted sharp $+2$ gains $g \in \{+1, -1\}$ at exact capacity $n$.
+
+\begin{table}[htbp]
+\centering
+\caption{The six common-mask bad-seven constructions: continuous classwise facets ($c \cdot x \le D n$), shifted gains at $N = n - 1$ (Section~\ref{sec:s14}), and unshifted sharp $+2$ failure thresholds $c \cdot x \ge D n + g$ at exact capacity $n$ (Section~\ref{sec:sharp}).}
+\label{tab:menu}
+\small
+\begin{tabularx}{\textwidth}{@{}P{2.30cm}P{1.85cm}P{3.75cm}P{1.25cm}P{1.65cm}Y@{}}
+\toprule
+\textbf{Rule} & \textbf{Pattern} & \textbf{Continuous Facets ($c \cdot x \le Dn$)} & \textbf{Shifted} & \textbf{Sharp $g$} & \textbf{Compatible Missing Masks} \\
+\midrule
+F3 / Heavy (\code{h}) & $3p + 4q$ & $3p \le 2n,\; 3p + 4q \le 4n$ & $3$ & $+1$ & $[121,122,124]$, $D$, $[7]$ (\code{balance}) \\
+Switched (\code{w}) & $3p + 4q$ & $3p + 2q \le 3n,\; 3p + 8q \le 6n$ & $1, 2$ & $+1, -1$ & $[120]$, $D$, $Z = [15,23,39,71]$ \\
+Pencil (\code{p}) & $6p + 1q$ & $6p + 5q \le 5n$ & $6$ & $+1$ & $[63]$ and $64 + 2^j$ ($0 \le j < 6$) \\
+Split (\code{t3}) & $4p + 3q$ & $4p \le 3n,\; 8p + 9q \le 9n$ & $4, 6$ & $+1, -1$ & $[15]$ and $12$ mixed $(Q\!\setminus\!\{j\}) \cup \{b\}$ \\
+Degree $\le 3$ (\code{d}) & $\sum w_t p^t$ & $\sum w_t p^t \le 3n$ ($\sum w_t = 7$) & $4$ & $+1$ & All masks of cardinality $\ge 4$ \\
+F421 (\code{f}) & $4p + 2q + r$ & $2p+r\le 2n,\, 2q+r\le 2n,\, 4p+2q+r\le 4n$ & $1, 1, 1$ & $+1, +1, -1$ & $[52]$, $[7,25,76,82]$, $[97,42]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{proposition}[Soundness and Shifted Finite Gains of the Six-Family Menu]
+\label{prop:menu}
+For any classwise entries passing the continuous facets of a rule in Table~\ref{tab:menu}, the listed packets yield a valid rational allocation dominating all seven row demands within capacity $n$. Moreover, assuming every individual type has finite transversal cost at least $2$ (so $0 \le p_i^t \le N_i = n_i - 1$), each rule yields an integral allocation in capacity $n_i$ whenever every facet satisfies $c \cdot x_i - D N_i \le g_{\mathrm{sh}} - 1$ for the shifted gains $g_{\mathrm{sh}}$ in Table~\ref{tab:menu}.
+\end{proposition}
+
+\begin{proof}
+We verify each family in turn.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{F3 and Switched.} For F3 ($3p + 4q$), uniform unit mass on $[121,122,124]$, $D$, and $[7]$ delivers $(p,q)$-occupancies $(2/3, 0)$, $(2/3, 1/2)$, and $(0, 1)$. For Switched ($3p + 4q$), $[120]$, $D$, and $Z$ deliver $(1, 0)$, $(2/3, 1/2)$, and $(0, 3/4)$. Together with $(0,0)$ (mask $127$), each pair of half-planes defines a convex quadrilateral with those four vertices, giving rational convex combinations inside capacity $n$. For shifted Switched gains: Theorem~\ref{thm:rounding} gives gain $1$ on both facets at $N = n - 1$; at $3p + 2q \le 3N$ and $3p + 8q = 6n - 5 = 6N + 1$, peeling $\lfloor p/4 \rfloor$ copies of $(p,q,n) = (4,3,6)$ (via $D$) reduces to $(1,2,4)$ or $(3,5,9)$ plus copies of $(0,3,4)$ (via $Z$), giving gain $2$ (\code{Constructions.lean}: \code{switched\_boundary\_exact\_decomp}).
+  \item \emph{Six-plus-one Pencil.} Give mass $q$ to mask $63$ and $p/5$ to each $64 + 2^j$ ($0 \le j < 6$). Integrally at capacity $n$ ($6p + 5q \le 5n$, shifted gain $6$, sharp gain $+1$), take $q$ copies of $63$ and $t = \lceil 6p/5 \rceil$ vertices omitting rows $0,\dots,5$ cyclically; then $q + t \le n$ and each first row receives $t - \lceil t/6 \rceil \ge p$ (\code{Constructions.lean}: \code{pencil\_gain6}).
+  \item \emph{Four-plus-three Split.} Place $p$ on $Q = \{0,1,2,3\}$ and $q$ on $R = \{4,5,6\}$, using mask $15$ and the $12$ mixed occupied parents $(Q \setminus \{j\}) \cup \{b\}$ ($j \in Q, b \in R$). Integrally at capacity $n$, take $T = \lceil 4p/3 \rceil$ mixed vertices cycling $j \in Q$ and $b \in R$ independently plus $n - T$ copies of mask $15$. Sufficient conditions are $4p \le 3n$ ($T \le n$) and $2T \le 3(n-q)$, which holds whenever $8p + 9q \le 9n - 4$ (shifted gain $6$, \code{Constructions.lean}: \code{split\_gain4\_6}), and indeed whenever $8p + 9q \le 9n - 2$ (sharp gain $-1$, Lemma~\ref{lem:unshifted}).
+  \item \emph{Degree at most three.} Given integer demands bounded by $n$ with sum at most $3n$ (shifted gain $4$, sharp gain $+1$), allocate each row greedily to its required number of currently least-loaded vertices. Vertex loads remain within $1$ of each other, so final loads are at most $3$ and all missing masks have cardinality $\ge 4$, forcing pairwise intersection.
+  \item \emph{F421 on the Fano plane.} Place $p$ on $\{0,1,3,6\}$, $q$ on $\{2,4\}$, $r$ on $\{5\}$. Uniform packets on $[52]$, $[7,25,76,82]$, and $[97,42]$ give occupancies $(1,0,0)$, $(1/2,1/2,1)$, and $(1/2,1,0)$, achieving continuous facets $2p+r \le 2n$, $2q+r \le 2n$, $4p+2q+r \le 4n$, with shifted gain $1$ via Theorem~\ref{thm:rounding} (\code{Constructions.lean}: \code{f421\_continuous\_exact}). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Continuous and Shifted Finite Heavy Rules via F3]
+\label{lem:heavy}
+Let $\calH$ be a complete $s$-orbit $P_7$ hypergraph of rank bound $K$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Continuous Escape.)} If $\theta(\calH) > 3K/4$ and continuous $P_7$ holds, then every type $p$ has a class $i$ with $3p_i > 2n_i$.
+  \item \textup{(Shifted Finite Heavy Rule.)} If $1 \le s \le 4$, finite $P_7$ holds, and $\tau(\calH) > \lfloor 3K/4 \rfloor + s + 1$, then every type $p$ has a class $i$ with $3p_i > 2n_i$ (equivalently $3p_i - 2N_i \ge 3$ at $N_i = n_i - 1$, shifted gain $3$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), if $3p_i \le 2n_i$ everywhere, thresholds $t_i = 3p_i/4 < n_i$ sum to at most $3K/4 < \theta(\calH)$, so some type $q$ satisfies $q_i < n_i - 3p_i/4$ in every class and $(p,q)$ passes both F3 facets. For (b), write $p_i = 4\ell_i + e_i$ ($e_i \in \{0,1,2,3\}$) and use $\ell_i$ copies of $D$ plus extra masks $\varnothing$, $[25,42]$, $[25,42,52]$, or $[25,97,42,82,76]$ for $e_i = 0,1,2,3$, filling the remainder of $n_i$ with mask $7$. Last-group loads dominate $n_i - C(p_i)$ with $C(p_i) = 3\ell_i + (0,2,2,3)_{e_i} \le \frac{3}{4}p_i + \frac{5}{4}$ (\code{Constructions.lean}: \code{f3Charge\_bound}). Blocking at most $s$ offending classes costs at most $3K/4 + 5s/4 < s + 5/4 + 3K/4 \le \tau(\calH)$ for $1 \le s \le 4$ (\code{finite\_heavy\_contradiction\_s1to4}; ties at $s = 5$, \code{Controls.lean}: \code{nc09\_heavy\_margin\_s5\_boundary}). Section~\ref{sec:sharp} sharpens this via the Balanced $4$-Last-Row \code{h} Theorem to hold already at $\tau(\calH) > \lfloor 3K/4 \rfloor + 2$ for $s \in \{1, 2, 3, 4\}$.
+\end{proof}
+
+\begin{example}[Menu-Necessity Witnesses]
+\label{ex:necessity}
+Smaller menus fail to close $s = 3$ even with $m = 3$ classes:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt]
+  \item \emph{F421-invisible pencil witness ($K = 36$):} $n = (29, 37, 49)$, $p = (2, 1, 33)$, $q = (1, 1, 34)$, $r = (10, 25, 1)$ has $\theta = 28 > 27$. All $27$ ordered F421 assignments fail with excess $\ge 1$, while the $6p + 1r$ pencil succeeds with slacks $(83/5, 54/5, 42/5)$ (persisting on an $\ell_\infty$ ball of radius $1/16$).
+  \item \emph{Split-necessary zero-coordinate witness ($K = 3588$):} $n = (53, 3952, 4172)$, $p = (40, 2622, 926)$, $q = (0, 2662, 926)$, $r = (0, 806, 2782)$ has $\theta = 2693 > 2691$. All F421, pencil, F3, switched, and degree-$\le 3$ tests fail, whereas the $4q + 3r$ split succeeds.
+\end{enumerate}
+In the $715$-orbit catalog of maximal non-$2$-pierceable $7$-edge supports~\cite{Testa2019}, our six families embed into representatives $714$ (F3, F421), $613$ (Switched), $60$ (Pencil), $52$ (Split), and $712$ (Degree $\le 3$).
+\end{example}
+
+\section{Universal All-\texorpdfstring{$s$}{s} Sharpness Lower Bound via Zero-LP Fano Rigidity}
+\label{sec:fano}
+
+Before developing the sharp $+2$ upper-bound machinery, we establish Theorem~\ref{thm:lower} ($c^*(s) \ge +2$ for every $s \ge 1$) from first principles. Crucially, the entire proof of Theorem~\ref{thm:lower} uses \emph{zero} linear-programming theory and is $100\%$ kernel-proved inside pure-\code{Init} Lean~4.37.0 directly from $7$-bit missing-mask definitions (\code{SharpLowerBound.lean}, $35$ theorems).
+
+\subsection{The 3-Obstruction Combinatorial Fano Rigidity Theorem}
+
+Identify $7$-bit integers $m < 128$ with subsets of $\mathrm{Fin}\,7 = \{0,\dots,6\}$, writing $\abs{m}$ for bit-population. A Boolean family $T$ of triples ($\abs{m} = 3$) on $\mathrm{Fin}\,7$ is \emph{pairwise intersecting} if $a \cap b \neq \varnothing$ for all $a, b \in T$. Say that $T$ has a \emph{weight-$2$ obstruction} if at least one of the following three conditions holds:
+\begin{enumerate}[label=\textup{(O\arabic*)},leftmargin=2.4em,itemsep=1pt]
+  \item \emph{Isolated point:} there exists $z \in \mathrm{Fin}\,7$ with $z \notin m$ for every $m \in T$;
+  \item \emph{$2$-transversal:} there exist $u, v \in \mathrm{Fin}\,7$ (possibly $u = v$) such that $\{u,v\} \cap m \neq \varnothing$ for every $m \in T$; or
+  \item \emph{$2$-hitting $4$-set:} there exists $Q \subseteq \mathrm{Fin}\,7$ with $\abs{Q} = 4$ such that $\abs{m \cap Q} \ge 2$ for every $m \in T$.
+\end{enumerate}
+Say that $T$ is a \emph{Fano plane} ($\mathrm{PG}(2,2)$) if every pair of distinct points $u, v \in \mathrm{Fin}\,7$ lies in a unique triple of $T$ and every two distinct triples in $T$ meet in exactly one point.
+
+\begin{theorem}[3-Obstruction Combinatorial Fano Rigidity]
+\label{thm:fano-rigid}
+Every pairwise-intersecting family $T$ of triples on $\mathrm{Fin}\,7$ either admits one of the three elementary weight-$2$ obstructions \textup{(O1)--(O3)} or is a Fano plane $\mathrm{PG}(2,2)$.
+\end{theorem}
+
+\begin{proof}
+Consider two cases according to whether $T$ contains two distinct triples meeting in two points.
+
+\emph{Case 1: Some distinct $a, b \in T$ satisfy $\abs{a \cap b} = 2$.} Relabeling $\mathrm{Fin}\,7$ via an explicit permutation (\code{SharpLowerBound.lean}: \code{mapToCanon2\_ok}, \code{overlap2\_has\_obstruction}), assume $a = \{0,1,2\}$ (mask~$7$) and $b = \{0,1,3\}$ (mask~$11$). Every $m \in T$ intersects both $a$ and $b$. If no triple in $T$ avoids $\{0,1\}$, then $\{0,1\}$ is a $2$-transversal~(O2). Otherwise some triple $c \in T$ avoids $\{0,1\}$ while meeting both $a$ and $b$, which forces $c = \{2,3,x\}$ with $x \in \{4,5,6\}$; permuting $\{4,5,6\}$ if necessary, assume $c = \{2,3,4\}$ (mask~$28$). Now every $m \in T$ meets $\{0,1,2\}$, $\{0,1,3\}$, and $\{2,3,4\}$: either $m$ contains $\{2,3\}$, or $m$ meets $\{0,1\}$ and $\{2,3\}$, or $m = \{0,1,4\}$, or $m$ avoids $\{2,3\}$ and contains~$4$ together with one point of $\{0,1\}$ and one point of $\{5,6\}$---that is, $m \in \{\{0,4,5\},\, \{0,4,6\},\, \{1,4,5\},\, \{1,4,6\}\}$ (masks~$49, 81, 50, 82$). If none of those four triples belongs to $T$, then $Q = \{0,1,2,3\}$ meets every $m \in T$ in at least two points, giving~(O3). Otherwise, swapping $\{0,1\}$ and/or $\{5,6\}$ reduces to $\{0,4,5\} \in T$ (mask~$49$), where finite case analysis on the remaining compatible triples yields~(O1), (O2), or~(O3) in every branch (\code{canon2\_has\_obstruction}, \code{canon4\_has\_obstruction}).
+
+\emph{Case 2: Every two distinct triples in $T$ meet in exactly one point.} If $T$ is empty, (O1) holds; if all triples share a common point $u$, then $(u,u)$ satisfies (O2). Otherwise pick $a \in T$, a point $u_0 \in a$, a triple $b \in T$ omitting $u_0$, the unique point $u_1 \in a \cap b$, and a triple $c \in T$ omitting $u_1$. Then $a, b, c$ have pairwise intersections of size $1$ and empty triple intersection. Relabeling $\mathrm{Fin}\,7$ (\code{mapToCanon3\_ok}), assume $a = \{0,1,2\}$, $b = \{0,3,4\}$, $c = \{1,3,5\}$. There are only four remaining triples on $\mathrm{Fin}\,7$ that intersect each of $a, b, c$ in exactly one point: $d_1 = \{2,4,5\}$, $d_2 = \{0,5,6\}$, $d_3 = \{1,4,6\}$, $d_4 = \{2,3,6\}$ (the remaining four lines of the unique Fano plane determined by $a, b, c$). If all four belong to $T$, then $T$ is a Fano plane. If any Fano line $L \in \{d_1, d_2, d_3, d_4\}$ is absent from $T$, then because every other Fano line meets $L$ in exactly one point, its complement $Q = \mathrm{Fin}\,7 \setminus L$ (mask $127 \oplus L$, $\abs{Q} = 4$) meets every triple in $T$ in exactly two points, so $Q$ directly yields a $2$-hitting $4$-set~(O3) (\code{fano\_canon\_completion}, \code{combinatorial\_fano\_rigidity}).
+\end{proof}
+
+\subsection{Proof of Main Theorem 2 (Universal All-\texorpdfstring{$s$}{s} Fano-Parity Sharpness)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Fix $s \ge 1$ and $t \ge 2$ with $s \le 3t + 2$, and set $K = 4t + 1$, $n = 7t + 2$, and $r = s - 1$.
+
+\emph{Parts (a) and (c).} For every $j \in \{0, \dots, s-1\}$, we have $0 \le j \le r$ and $K - j \le 4t + 1 \le (7t + 2) - (3t + 1) \le n - r$. Conversely, any $K$-subset of the two-class vertex set $(r,\, n - r)$ intersects the first class in some $j \in \{0, \dots, \min(r, K)\} = \{0, \dots, s-1\}$. Hence $\calH_{s,t}$ is precisely the complete $K$-uniform hypergraph $\binom{[n]}{K}$ partitioned into $s$ distinct nonempty orbits. Since every $(n - K + 1)$-subset hits every $K$-subset while any $(n - K)$-subset misses a $K$-subset, $\tau(\calH_{s,t}) = n - K + 1 = 3t + 2 = \lfloor 3(4t+1)/4 \rfloor + 2$ (\code{SharpLowerBound.lean}: \code{universal\_sharp\_plus2\_lower\_bound}).
+
+\emph{Part (b) ($P_7$ via Fano-parity contradiction).} Suppose toward a contradiction that $\calH_{s,t}$ admits a bad seven: a list $\code{ms}$ of $n = 7t + 2$ nonempty pairwise-intersecting $7$-bit missing masks such that every row $j \in \mathrm{Fin}\,7$ is missed exactly $n - K = 3t + 1$ times (\texttt{missDeg ms j = 3t + 1}).
+\begin{enumerate}[label=\textup{Step \arabic*.},leftmargin=3.6em,itemsep=2pt]
+  \item \emph{Minimum missing-mask cardinality $\ge 3$ and unique $4$-set.} No mask in $\code{ms}$ can have size $1$ (it would force every other mask to contain that bit, giving miss degree $7t + 2 > 3t + 1$) or size $2$ (a pair $\{u,v\}$ forces every mask to meet $\{u,v\}$, giving $\mathrm{missDeg}(u) + \mathrm{missDeg}(v) \ge 7t + 2$, whereas $2(3t+1) = 6t + 2 < 7t + 2$). Thus every mask in $\code{ms}$ has cardinality $\ge 3$. Summing cardinalities over all $7t + 2$ masks gives
+  \[
+    \sum_{m \in \code{ms}} \abs{m} \;=\; \sum_{j=0}^{6} \mathrm{missDeg}(\code{ms}, j) \;=\; 7(3t + 1) \;=\; 3(7t + 2) + 1.
+  \]
+  Hence $\code{ms}$ consists of \emph{exactly one} $4$-element mask $B$ ($\abs{B} = 4$) and a multiset $\code{ts}$ of $7t + 1$ triples (\code{SharpLowerBound.lean}: \code{split\_unique\_four\_set}).
+  \item \emph{Ruling out obstructions \textup{(O1)--(O3)} on the triple support $T$.} Let $T$ be the set of distinct triples appearing in $\code{ts}$. Every row $j \in \mathrm{Fin}\,7$ has $\mathrm{missDeg}(\code{ts}, j) = 3t + 1 - \mathbf{1}[j \in B] \in \{3t, 3t+1\}$.
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \textup{(O1)} fails because $\mathrm{missDeg}(\code{ts}, z) \ge 3t > 0$ for every $z$.
+    \item \textup{(O2)} fails because a $2$-transversal $\{u,v\}$ of $T$ would force $\mathrm{missDeg}(\code{ts}, u) + \mathrm{missDeg}(\code{ts}, v) \ge \abs{\code{ts}} = 7t + 1$, whereas $2(3t + 1) = 6t + 2 < 7t + 1$ for $t \ge 2$.
+    \item \textup{(O3)} fails because a $2$-hitting $4$-set $Q$ would force $\sum_{j \in Q} \mathrm{missDeg}(\code{ts}, j) \ge 2\abs{\code{ts}} = 14t + 2$, whereas at most four rows give at most $4(3t + 1) = 12t + 4 < 14t + 2$ for $t \ge 2$.
+  \end{itemize}
+  \item \emph{Fano rigidity and exact incidence parity contradiction.} By Theorem~\ref{thm:fano-rigid}, $T$ must be a Fano plane $\mathrm{PG}(2,2)$. Put $A = \mathrm{Fin}\,7 \setminus B$, which is a triple ($\abs{A} = 3$). Pick two distinct points $a_1, a_2 \in A$, and let $L \in T$ be the unique Fano line containing $\{a_1, a_2\}$. Counting incidences between $\code{ts}$ and $L$ in two ways:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item By rows: $\sum_{j \in L} \mathrm{missDeg}(\code{ts}, j) = \sum_{j \in L} (3t + \mathbf{1}[j \in A]) = 9t + \abs{L \cap A}$.
+    \item By masks: every copy of $L$ in $\code{ts}$ contributes $3$ incidences with $L$, while every other Fano line $m \in T \setminus \{L\}$ meets $L$ in \emph{exactly one} point (\code{fano\_line\_incidence\_parity}), so
+    \[
+      \sum_{j \in L} \mathrm{missDeg}(\code{ts}, j) \;=\; \abs{\code{ts}} + 2\,\mathrm{mult}_{\code{ts}}(L) \;=\; 7t + 1 + 2\,\mathrm{mult}_{\code{ts}}(L).
+    \]
+  \end{itemize}
+  Equating both expressions gives $9t + \abs{L \cap A} = 7t + 1 + 2\,\mathrm{mult}_{\code{ts}}(L)$, whence $\abs{L \cap A}$ is \emph{odd}. Since $\{a_1, a_2\} \subseteq L \cap A \subseteq A$, we have $2 \le \abs{L \cap A} \le 3$, forcing $\abs{L \cap A} = 3$ and therefore $L = A = \mathrm{Fin}\,7 \setminus B$. Then $L \in \code{ts} \subseteq \code{ms}$ and $B \in \code{ms}$ are disjoint, contradicting pairwise intersection! This completes the proof of $P_7$ (\code{SharpLowerBound.lean}: \code{fano\_parity\_p7\_sharp}).
+\end{enumerate}
+
+\emph{Part (d) (Single-vertex capacity sharpness).} At $n = 7t + 3$ ($K = 4t + 1$), take $t$ copies of the seven Fano missing lines $F = (7, 25, 97, 42, 82, 76, 52)$ together with the three size-$4$/size-$5$ masks $[116, 107, 31]$. In binary, $116 = \{2,4,5,6\}$, $107 = \{0,1,3,5,6\}$, and $31 = \{0,1,2,3,4\}$ each have cardinality $\ge 4$ (so each intersects every triple of $F$ by pigeonhole on $7$ points) and any two of $\{116, 107, 31\}$ intersect ($116 \cap 107 = \{5,6\}$, $116 \cap 31 = \{2,4\}$, $107 \cap 31 = \{0,1,3\}$). Their bit-sum across $\mathrm{Fin}\,7$ is uniformly $(2, 2, 2, 2, 2, 2, 2)$, so adding $t$ copies of $F$ (bit-sum $3t$ per row) yields uniform miss degree $3t + 2 = (7t+3) - (4t+1)$ and uniform row load $4t + 1$, giving an explicit bad seven violating $P_7$ (verified at $t = 2$ inside Lean as \code{Controls.lean}: \code{nc18\_fano\_plus1\_vertex\_breaks\_p7}).
+\end{proof}
+
+\section{Structural Primitives: Safe Projection and Sharp Seven-Row Rounding}
+\label{sec:primitives}
+
+\subsection{Anchor-free three-color safe projection and the \texorpdfstring{$3s$}{3s} dimension bound}
+\label{sec:proj}
+
+\begin{theorem}[Three-Color Unequal-Pool Safe Projection and Anchor-Free $3s$ Bound]
+\label{thm:proj}
+Let $\calH$ be a complete $s$-orbit $P_7$ hypergraph (integer or rational continuous), allowing zero coordinates and unequal ranks $\le K$. Put $p_i^{\max} = \max_{t \in U} p_i^t$, and simultaneously delete every class $i$ satisfying
+\[
+  n_i \;\ge\; 3 p_i^{\max}.
+\]
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item The projected hypergraph $\calH'$ is complete, has strictly nonempty projected types, satisfies $P_7$, and obeys $\tau(\calH') \ge \tau(\calH)$ (and $\theta(\calH') \ge \theta(\calH)$). No anchor class is required.
+  \item \textup{(Positive $3s$ dimension bound.)} If every profile is strictly positive in every class and $\tau(\calH) > 3K/4$ (or $\theta(\calH) > 3K/4$), then $\calH'$ retains at most $3s$ classes.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Nonemptiness.} If some nonzero profile $p^t$ were supported entirely on deleted classes, placing three pairwise disjoint copies of $p_i^t$ in each deleted class $i$ fits since $n_i \ge 3 p_i^{\max} \ge 3 p_i^t$, yielding three pairwise disjoint edges and violating $P_7$.
+
+\emph{Preservation of $P_7$.} Suppose $\calH'$ admits a bad seven $E'_0, \dots, E'_6$ (padded to seven rows), with chosen preimage profiles $p^{t(0)}, \dots, p^{t(6)}$. Every remaining vertex $v$ has a nonempty pairwise-intersecting missing mask $M_v \subseteq [7]_0$ with $2 \le \abs{M_v} \le 6$. Pick a positive-mass mask $A$ of minimum cardinality, choose $a \in A$, and partition $[7]_0$ into three nonempty color classes $C_0 = \{a\}$, $C_1 = A \setminus \{a\}$, $C_2 = [7]_0 \setminus A$. No old missing mask $M_v$ is contained in $C_0$ or $C_1$ (by minimality of $\abs{A}$) or in $C_2$ (by $M_v \cap A \neq \varnothing$). In every deleted class $i$, form three disjoint pools of sizes $d_{i,c} = \max_{j \in C_c} p_i^{t(j)}$ (sum $\le 3 p_i^{\max} \le n_i$) and let each row $j \in C_c$ occupy a prefix of size $p_i^{t(j)}$ inside pool $c$, using the \emph{same} partition $(C_0, C_1, C_2)$ in every deleted class. Then every pair of vertices (old--old, old--restored, or restored--restored) misses a common row, contradicting $P_7$ (\code{SafeProjection.lean}: \code{support\_coloring}, \code{joint\_restore}, \code{signature\_restore}, \code{unequal\_pool\_fits}).
+
+\emph{Monotonicity and the $3s$ bound.} Every transversal of $\calH'$ hits every edge of $\calH$, giving $\tau(\calH') \ge \tau(\calH)$ and $\theta(\calH') \ge \theta(\calH)$. When every profile is positive in every class and $\tau(\calH) > 3K/4$, depleting any single class gives $3K < 4 n_i$, so every retained class satisfies $p_i^{\max} > n_i/3 > K/4$; each of the $s$ profiles has at most three coordinates strictly exceeding $K/4$, leaving at most $3s$ retained classes (\code{SafeProjection.lean}: \code{nonprojectable\_large\_coordinate}, \code{at\_most\_three}, \code{covering\_list\_bound}). None of our unconditional $s = 1..4$ theorems rely on positivity or $\le 3s$.
+\end{proof}
+
+\begin{remark}[Monotonicity Correction, Coarsening, and Zero-Inclusive Class Bounds]
+\label{rem:proj-notes}
+Three subtleties are essential:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt]
+  \item \emph{Strict increase is possible:} Deleting $n_i \ge 3 p_i^{\max}$ need \emph{not} preserve equality of $\tau$. On the single profile $(d, 5d)$ with capacities $(3d, 8d)$ ($d \ge 1$), $P_7$ holds, yet deleting class $0$ raises $\tau$ from $2d+1$ to $3d+1$ ($\theta$ from $2d$ to $3d$; \code{SafeProjection.lean}: \code{safe\_projection\_tau\_jump\_counterexample}, \code{Controls.lean}: \code{nc03\_safe\_projection\_tau\_jump}). Monotonicity $\tau(\calH') \ge \tau(\calH)$ is precisely what counterexample preservation requires.
+  \item \emph{Common partition necessity:} Among all $S(7,3) = 301$ unordered $3$-partitions of $[7]_0$, three colors dominate every proper common $q$-coloring ($q \ge 3$) by coarsening. However, choosing independent partitions per deleted class fails on $K_{3,2}$ (capacities $(3,1,1)$, profiles $(1,1,0), (1,0,1)$, $\tau = 2$, \code{Controls.lean}: \code{nc04\_k32\_no\_common\_3partition}).
+  \item \emph{Zero-inclusive class bounds:} Keeping at most $s$ classes of an optimal assignment plus one failing class per $7$-multiset and maximal intersecting mask family gives a coarse exact projection onto at most $s + 2^{56}\binom{s+6}{7}$ classes. Under a supercritical gap $\theta > (\frac{3}{4}+\varepsilon)K$ with proper subfamilies $\le 3K/4$, retained classes satisfy $2 p_i^{\max} > \varepsilon K$, yielding $< 2s/\varepsilon$ retained classes (or $< 2s^2/\varepsilon$ after discarding cheap types).
+\end{enumerate}
+\end{remark}
+
+\subsection{Sharp seven-row binary-cover rounding and conditional \texorpdfstring{$+2s$}{+2s} transfer}
+\label{sec:rounding}
+
+\begin{theorem}[Sharp Seven-Row Binary-Cover Rounding]
+\label{thm:rounding}
+Let $A$ be any finite $0/1$ matrix with seven rows and let $d \in \Z_{\ge 0}^7$. If the covering linear program $\gamma = \min\{\sum_j x_j : A x \ge d,\; x \ge 0\}$ is finite, then there exists an integral vector $y \in \Z_{\ge 0}^m$ satisfying $A y \ge d$ and
+\[
+  \sum_j y_j \;\le\; \lceil \gamma \rceil + 1.
+\]
+Moreover, the additive $+1$ over $\lceil\gamma\rceil$ is sharp: the seven complements of Fano lines with $d = (1,\dots,1)$ have $\gamma = 7/4$ ($\lceil\gamma\rceil = 2$) while the integer covering minimum is $3$.
+\end{theorem}
+
+\begin{proof}
+Choose an extreme optimal basic feasible solution $x^*$ of $\min\{\sum x_j : Ax - u = d,\, x, u \ge 0\}$, which has at most seven strictly positive coordinates. Take floors $\lfloor x_j^* \rfloor$ and pad the fractional parts $x_j^* - \lfloor x_j^* \rfloor \in [0, 1)$ with zeros to a sorted list $0 \le f_1 \le \dots \le f_7 < 1$. Put $S = \sum_{i=1}^7 f_i$ and $c = \lceil S \rceil \in \{0, \dots, 7\}$. For any row with support $J \subseteq \{1,\dots,7\}$, the remaining demand after taking floors is at most $\lfloor f(J) \rfloor$, where $f(J) = \sum_{i \in J} f_i$.
+
+We add $1$ to at most $c + 1$ of the seven positions, giving integer sum at most $\sum \lfloor x_j^* \rfloor + c + 1 = \lceil \gamma \rceil + 1$. Cases $c = 0$ and $c \ge 6$ are immediate. For $1 \le c \le 5$, we seek a subset $B \subseteq \{1,\dots,7\}$ of size $6 - c$ to \emph{omit} from rounding up. A row of support $J$ blocks $B$ iff $\abs{J \setminus B} < \lfloor f(J) \rfloor$, i.e.,
+\begin{equation}
+\label{eq:block}
+  f(J) \;\ge\; \abs{J \setminus B} + 1.
+\end{equation}
+If $\sum_{i=1}^{6-c} f_i < 1$, omitting $B = \{1, \dots, 6 - c\}$ is unblocked, which settles $c = 1$ ($S \le 1$) and $c = 5$ ($f_1 < 1$). Assume $\sum_{i=1}^{6-c} f_i \ge 1$ for $c \in \{2, 3, 4\}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Case $c = 2$ ($\abs{B} = 4$, $35$ choices).} Here $S \le 2$ and $f_1+\dots+f_4 \ge 1$, so $f_5+f_6+f_7 \le 1$, $f_5 \le 1/3$, and $f_3+\dots+f_7 \le 5/3 < 2$. By~\eqref{eq:block}, any blocking $J$ satisfies $J \subseteq B$ with $\abs{J} \in \{3, 4\}$, blocking at most $4$ choices each; $7$ rows block at most $28 < 35$.
+  \item \emph{Case $c = 3$ ($\abs{B} = 3$, $35$ choices).} Here $S \le 3$ and $f_1+f_2+f_3 \ge 1$, so $f_4+\dots+f_7 \le 2$ and $f_3+\dots+f_7 < 3$. Any blocking $J$ is a pair $J \subseteq B$ (blocking $5$ choices), a triple $J = B$ ($1$ choice), or a $4$-set $J \supseteq B$ with $f(J) \ge 2$ ($4$ choices). Blocking all $35$ triples with $7$ rows forces $7$ pairs blocking disjoint sets of $5$ triples; yet two intersecting pairs share a triple, and $7$ disjoint pairs require $14 > 7$ elements.
+  \item \emph{Case $c = 4$ ($\abs{B} = 2$, $21$ choices).} Here $S \le 4$ and $f_1 + f_2 \ge 1$, so $f_3 + \dots + f_7 \le 3$. Any blocking $J$ is the pair $B$ ($1$ choice) or a triple $J \supseteq B$ with $f(J) \ge 2$ ($3$ choices). Blocking all $21$ pairs with $7$ rows forces $7$ triples forming an $\mathrm{STS}(7)$ (every point in $3$ triples), giving $14 \le \sum f(J) = 3S \le 12$, contradiction.
+\end{itemize}
+Sharpness follows from the seven Fano complements ($\gamma = 7/4$, integer minimum $3$). The full proof---all $c = 0..7$ and Fano tightness---is $100\%$ kernel-proved in pure-\code{Init} Lean~4.37.0 (\code{Rounding.lean}: \code{seven\_row\_binary\_rounding\_sorted}, \code{fano\_rounding\_tight}).
+\end{proof}
+
+\begin{corollary}[Conditional $+2s$ Finite Transfer]
+\label{cor:transfer}
+Suppose continuous closure ($\theta \le 3K/4$ under continuous $P_7$) holds for a domain of complete $P_7$ hypergraphs of at most $s$ types closed under type deletion and capacity contraction by $1$. Then every integer instance $\calH$ in that domain satisfying finite $P_7$ obeys $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2s$.
+\end{corollary}
+
+\begin{proof}
+Delete every type having an active class with $p_i^t = n_i$ (cost $1$ per removed type, $s - q$ total) and discard unused classes. On the $q$ remaining types, $p_i^t \le N_i = n_i - 1$ satisfies continuous $P_7$ (applying Theorem~\ref{thm:rounding} in each class rounds any rational bad seven on $N_i$ to an integer bad seven on $n_i$, Lemma~\ref{lem:trim}). Restoring $N_i \to n_i$ and adding $+1$ for integrality increases the cost by $2$ per used class, yielding $\tau(\calH) \le \lfloor 3K/4 \rfloor + (s - q) + 2q \le \lfloor 3K/4 \rfloor + 2s$ (\code{Rounding.lean}: \code{transfer\_two\_per\_type}).
+\end{proof}
+\section{Exact Sharp \texorpdfstring{$+2$}{+2} Upper Bounds for \texorpdfstring{$s = 1, 2, 3, 4$}{s = 1, 2, 3, 4} and \texorpdfstring{$109.69\times$}{109.69x} Structural Compression}
+\label{sec:sharp}
+
+This section establishes Main Theorem~1 (Theorem~\ref{thm:main}(b)): $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2$ unconditionally for every complete $s$-orbit $P_7$ hypergraph with $s \in \{1, 2, 3, 4\}$, arbitrary finite class count $m$, arbitrary zero coordinates, and unequal ranks $\le K$.
+
+\subsection{Why shifted capacity contraction loses \texorpdfstring{$s - 1$}{s - 1} vertices, and the \texorpdfstring{$K \ge 9$}{K >= 9} reduction}
+\label{sec:s12}
+
+For $s = 1$, Lemma~\ref{lem:heavy}(b) already yields the sharp bound $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2$ by a two-line hand proof: if $\tau > \lfloor 3K/4 \rfloor + 2$, a heavy class $3p_i > 2n_i$ gives $\tau \le n_i - p_i + 1 < K/2 + 1 \le \lfloor 3K/4 \rfloor + 2$ (\code{SmallOrbits.lean}: \code{fixed\_orbit\_s1}, \code{fixed\_orbit\_s1\_end\_to\_end}).
+
+By contrast, for $s \in \{2, 3, 4\}$, the earlier shifted proof stack contracted every capacity to $N_i = n_i - 1$ so that Theorem~\ref{thm:rounding} could round continuous bad sevens back to capacity $n_i$, paying $+1$ in each of up to $s$ distinct classes and yielding the growing ladder $\lfloor 3K/4 \rfloor + s + 1$ ($+3$ by a short Switched hand proof at $s = 2$ in \code{SmallOrbits.lean}: \code{fixed\_orbit\_s2\_core}; $+4$ via $25{,}043$ leaves and $144/1{,}240$ \code{residual.cert} cases at $s = 3$; $+5$ via $1{,}857{,}629$ terminal leaves, $6$-bit pair shifts, and $+4(g-1)$ earlier-class allowances at $s = 4$, all preserved in \code{Constructions.lean}, \code{ResidualCert.lean}, and \code{Farkas.lean}). Reaching the exact sharp bound $+2$ for $s \in \{2, 3, 4\}$ requires operating directly at \emph{unshifted} integer capacities $n_i$ with zero contraction loss.
+
+We first dispose of small ranks $K \le 8$ uniformly for every $P_7$ hypergraph (not merely complete orbits).
+
+\begin{lemma}[Rectangle-Bisection Bound and $K \ge 9$ Reduction]
+\label{lem:k9}
+Every finite $P_7$ hypergraph $\calH$ of rank at most $K$ satisfies $\tau(\calH) \le 2$ when $K = 1$ and $\tau(\calH) \le K$ when $K \ge 2$. Consequently, any counterexample with $\tau(\calH) > \lfloor 3K/4 \rfloor + 2$ satisfies
+\[
+  K \;\ge\; 9
+  \qquad\text{and}\qquad
+  4\tau(\calH) \;\ge\; 3K + 9.
+\]
+\end{lemma}
+
+\begin{proof}
+For $K = 1$, three disjoint singleton edges violate $P_7$, so $\tau(\calH) \le 2$. For $K \ge 2$, suppose $\tau(\calH) \ge K + 1$. Take any edge $e_0$ ($\abs{e_0} \le K$); since $e_0$ is not a transversal, pick an edge $e_1$ disjoint from $e_0$. Partition each of $e_0, e_1$ into two pieces of sizes $a = \lfloor K/2 \rfloor$ and $b = \lceil K/2 \rceil$ (padding with dummy vertices if $\abs{e_r} < K$). For even $K = 2\ell$, every pair $(A_0, A_1)$ from the $2 \times 2$ grid of pieces has total size $2\ell = K < \tau$, so four edges $f_1, \dots, f_4$ miss the four rectangle pairs; together with $e_0, e_1$, six edges admit no $2$-transversal (hitting both $e_0$ and $e_1$ requires one vertex in each, landing in one of the four rectangles missed by some $f_r$), violating $P_7$. For odd $K = 2\ell + 1$, the three rectangles of sizes $(a,a)$, $(a,b)$, $(b,a)$ each have size $\le K$, while the single $(b,b)$ square of size $\ell+1 \times \ell+1$ splits along one side into $1 + \ell$, yielding two rectangles of sizes $1 + (\ell+1) \le K$ (for $\ell \ge 1$, i.e., $K \ge 3$) and $\ell + (\ell+1) = K$, giving five missing edges plus $e_0, e_1$ for a $7$-edge violation of $P_7$ (\code{SharpConstructions.lean}: \code{rectangle\_bisection\_costs}). Finally, $\lfloor 3K/4 \rfloor + 2 \ge K$ for all $2 \le K \le 8$ (and $\ge 2$ for $K = 1$), so $\tau > \lfloor 3K/4 \rfloor + 2$ forces $K \ge 9$ and $4\tau \ge 3K + 9$ (\code{sharp\_margin\_exact}, \code{sharp\_forces\_K\_ge\_9}).
+\end{proof}
+
+\subsection{Unshifted local constructions (\texorpdfstring{\code{t3}}{t3}, \texorpdfstring{\code{w}}{w}, \texorpdfstring{\code{f}}{f}) and the Balanced 4-Last-Row \texorpdfstring{\code{h}}{h} Theorem}
+\label{sec:unshifted}
+
+Working directly at unshifted integer capacities $n_i$, the six menu rules of Table~\ref{tab:menu} hold with exact sharp failure thresholds $c \cdot x_i \ge D n_i + g$ where $g \in \{+1, -1\}$:
+
+\begin{lemma}[Unshifted \code{t3}, \code{w}, and \code{f} Exact Realizations]
+\label{lem:unshifted}
+Fix integer capacity $n \ge 1$ and integer demands $0 \le p, q, t \le n$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Unshifted Split \code{t3}.)} Whenever $4p \le 3n$ and $8p + 9q \le 9n - 2$, setting $a = \lceil 4p/3 \rceil$ yields $a \le n$, $p + \lceil a/4 \rceil \le a$, and $q + \lceil 2a/3 \rceil \le n$, giving an exact integral Split allocation in capacity $n$ (\code{SharpConstructions.lean}: \code{split\_unshifted\_exact}). Thus failure implies either $4p \ge 3n + 1$ ($g = +1$) or $8p + 9q \ge 9n - 1$ ($g = -1$).
+  \item \textup{(Unshifted Switched \code{w}, $104$ kernel-reflected tables for $n \le 13$.)} Whenever $3p + 2q \le 3n$ and $3p + 8q \le 6n - 2$, an integral Switched allocation exists in capacity $n$. Indeed, peeling integer multiples of the four compatible packets $(n,p,q) \in \{(1,0,0), (1,1,0), (4,0,3), (6,4,3)\}$ (realized by $[127]$, $[120]$, $Z$, and $D$, whose last-facet slacks $6n - 3p - 8q$ are $(6, 3, 0, 0)$, each nonzero slack $\ge 2$) reduces any feasible triple to a remainder with $n' \le 2(1) + 2(1) + 4 + 6 - 1 = 13$ (\code{switched\_unshifted\_packets}). Every one of the $104$ maximal remainders for $1 \le n' \le 13$ admits an explicit integral realization in \code{certs/switch}, $100\%$ kernel-verified in Lean (\code{switchSharpTable\_all\_104\_valid}, \code{switchSharpTable\_all\_104\_covered}). Thus failure implies $3p + 2q \ge 3n + 1$ ($g = +1$) or $3p + 8q \ge 6n - 1$ ($g = -1$).
+  \item \textup{(Unshifted F421 \code{f}, $2{,}717$ \code{local7} tables for $n \le 21$.)} Whenever $2p + t \le 2n$, $2q + t \le 2n$, and $4p + 2q + t \le 4n - 2$, an integral F421 allocation exists in capacity $n$. Peeling the eight Fano-packet vertices $(n,p,q,t)$ given by $(1,0,0,0)$, $(1,1,0,0)$, $(1,0,1,0)$, $(1,0,0,1)$, $(2,1,2,0)$, $(2,1,0,2)$, $(2,0,1,2)$, and $(4,2,2,4)$ (each nonzero last-facet slack $\ge 2$) reduces any feasible quadruple to a remainder with $n' \le 21$ (\code{f421\_unshifted\_packets}). All $2{,}717$ maximal remainders for $1 \le n' \le 21$ are explicitly realized by Fano-line multisets in \code{certs/local7} ($8$-way Dual-ISA verified). Thus failure implies $2p + t \ge 2n + 1$ ($g = +1$), $2q + t \ge 2n + 1$ ($g = +1$), or $4p + 2q + t \ge 4n - 1$ ($g = -1$).
+\end{enumerate}
+\end{lemma}
+
+The fourth sharp ingredient replaces Lemma~\ref{lem:heavy}(b)---which lost $+5s/4$ and stalled above $+2$ for $s \ge 2$---with an exact \emph{cross-class balanced} F3 construction that holds already at $\tau(\calH) > \lfloor 3K/4 \rfloor + 2$ for every $s \in \{1, 2, 3, 4\}$:
+
+\begin{theorem}[Balanced $4$-Last-Row \code{h} Theorem ($173$ Kernel-Reflected \code{balance} Records)]
+\label{thm:balance}
+Let $\calH$ be a complete $s$-orbit $P_7$ hypergraph ($1 \le s \le 4$) of rank at most $K$ satisfying $\tau(\calH) > \lfloor 3K/4 \rfloor + 2$. Then every profile $p$ has a heavy class $i$ with $3 p_i \ge 2 n_i + 1$ ($g = +1$).
+\end{theorem}
+
+\begin{proof}
+Suppose toward a contradiction that $3 p_i \le 2 n_i$ in every class $i$. Write $p_i = 4\ell_i + e_i$ with $e_i \in \{0,1,2,3\}$; then $6\ell_i + \lceil 3e_i/2 \rceil \le n_i$ (\code{SharpConstructions.lean}: \code{balance\_light\_fits}). In each class $i$, place $\ell_i$ copies of the six Fano lines $D = [25,97,42,82,76,52]$ (contributing load $4\ell_i$ on rows $\{0,1,2\}$ and loss $3\ell_i$ on each of the four last rows $\{3,4,5,6\}$), plus a chosen multiset of $\lceil 3e_i/2 \rceil$ masks from $D$ covering rows $\{0,1,2\}$ at least $e_i$ times with individual last-row loss $w_{i,r} \le (3e_i + 5)/4$ on each row $r \in \{3,4,5,6\}$, filling unused capacity with mask $7$.
+
+Because the four last rows $\{3,4,5,6\}$ are symmetric under $D$, we may \emph{orient} the residual mask multisets across the classes with $e_i \in \{1,2,3\}$ so that for \emph{each} row $r \in \{3,4,5,6\}$, the sum of the $b = 4$ largest residual losses $w_{i,r}$ across all classes is at most $\lfloor 3 (\sum_i e_i)/4 \rfloor + 2$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1.5pt]
+  \item If the sum of residues outside the top $4$ classes is at least $4$ ($e_{\mathrm{sel}} + 4 \le \sum_i e_i$), then even uncoordinated individual bounds $4 w_k \le 3 e_k + 5$ already sum to $w_1 + w_2 + w_3 + w_4 \le \lfloor 3(\sum_i e_i)/4 \rfloor + 2$ (\code{balance\_tail\_b4\_bound}).
+  \item For every remaining nondecreasing residue multiset $(e_1, \dots, e_h)$ with tail sum $< 4$ ($h \le 7$, exactly $90$ keys for $b = 4$, plus $83$ companion $b = 6$ keys for $h \le 6$ totaling $173$ records in \code{certs/balance}), explicit mask orientations from $D$ certify $\mathrm{top}_b(r) \le \lfloor 3(\sum e_i)/4 \rfloor + 2$ simultaneously for all four last rows $r \in \{3,4,5,6\}$---$100\%$ kernel-reflected inside Lean (\code{balanceSharpTable\_all\_173\_valid}, \code{balanceSharpTable\_all\_173\_covered}).
+\end{itemize}
+Adding the full-$D$ packet losses $3\ell_i$ back across any $s \le 4$ classes yields $\sum_{i \in S} (3\ell_i + w_{i,r}) \le \lfloor 3K/4 \rfloor + 2 < \tau(\calH)$ for each last row $r \in \{3,4,5,6\}$ (\code{balance\_add\_full\_packets}). Hence for each $r \in \{3,4,5,6\}$, picking a single allowed type $q^{(r)}$ missed by the classwise thresholds $C_{i,r} = 3\ell_i + w_{i,r}$ gives an integral bad seven $(p, p, p, q^{(3)}, q^{(4)}, q^{(5)}, q^{(6)})$ in $\calH$, contradicting $P_7$.
+\end{proof}
+
+\subsection{Root \texorpdfstring{$u_0 \ge 1$}{u0 >= 1} forced-positivity propagation and \texorpdfstring{$109.69\times$}{109.69x} compression of \texorpdfstring{$s = 4$ (+2)}{s = 4 (+2)}}
+\label{sec:compress}
+
+For $S \in \{2, 3, 4\}$, assume $\tau(\calH) > \lfloor 3K/4 \rfloor + 2$. Let $u_t = \min_{i : p_i^t > 0}(n_i - p_i^t) \ge 0$ be the sorted singleton cover deficits $0 \le u_0 \le \dots \le u_{S-1}$ (so singleton finite cost is $u_t + 1$), and for $S = 4$ let $b_{jk} = \tau(\{j,k\}) - 1$ ($0 \le j < k \le 3$) be the exact pair deficits. Working directly in unshifted variables $K$, $u_t$, $b_{jk}$, $n_i$, $x_{i,t} = p_i^t$ (scaled by $4$ on non-$K$ variables so all root/branch coefficients are exact integers), a counterexample satisfies (\code{SharpConstructions.lean}: \code{sharp\_heavy\_deficit}, \code{sharp\_comp\_pair\_bound}, \code{sharp\_subset\_guard\_bounds}, \code{sharp\_inductive\_pair\_bound}):
+\begin{itemize}[leftmargin=1.5em,itemsep=1.5pt]
+  \item $K \ge 9$ (Lemma~\ref{lem:k9}) and $2 u_{S-1} + 1 \le K$ (Theorem~\ref{thm:balance}, since a heavy class $3x \ge 2n + 1$ gives $u_{S-1} \le n - x \le (K - 1)/2$);
+  \item $4(u_0 + u_1) \ge 3K + 1$ ($S = 2$), $4(u_0 + u_1 + u_2) \ge 3K - 3$ ($S = 3$), or for $S = 4$: $u_k \le b_{jk} \le u_j + u_k + 1$ and $4(b_P + b_Q) \ge 3K + 1$ for complementary pairs $P, Q$ (plus the optional non-circular inductive $s = 2 \to s = 4$ upper bound $4 b_{jk} \le 3K + 4$, toggled by \code{indB}; remarkably, \texttt{indB = 0} already closes $S = 4$);
+  \item Active-aware \code{G} guard inequalities: at any named class $i$ and mask $A$, covering $A$ at $i$ plus remaining types separately gives $4(n_i - x_{ih} + u_o) \ge 3K + 1$ for $\abs{A} = S - 1$ (omitting $o$) and $4(n_i - x_{ih}) \ge 3K + 5$ for $\abs{A} = S$.
+\end{itemize}
+
+\paragraph{The root $u_0 \ge 1$ split (\texttt{I 3 0}) and $g = -1$ forced-positivity upgrade.}
+Why did the initial unoptimized sharp $+2$ proof tree for $s = 4$ explode to $5{,}132{,}943$ leaves ($100.27\text{M}$ weights, $254.85\text{ MB}$ \code{.gz}, depth $56$, max $9$ classes)? Two exact lemmas reveal the root cause (\code{SharpConstructions.lean}: \code{forced\_pos\_exact}, \code{x\_le\_n\_sub\_one\_of\_u0\_ge1}, \code{forced\_pos\_u0\_ge1}):
+
+\begin{lemma}[Exact $g \in \{+1, -1\}$ Forced Positivity and Root $u_0 \ge 1$ Upgrade]
+\label{lem:forced-pos}
+Suppose a class has capacity $n \ge 1$, coordinates $0 \le x_r \le n$, and violates a menu facet integrally: $c_t x_t + R \ge D n + g$, where $c_t > 0$ and $R = \sum_{r \neq t} c_r x_r$ with $S_{\mathrm{other}} = \sum_{r \neq t} c_r$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Unconditional forced positivity.)} If $S_{\mathrm{other}} \le D + \min(0,\, g - 1)$ (i.e., $S_{\mathrm{other}} \le D$ when $g = +1$, and $S_{\mathrm{other}} \le D - 2$ when $g = -1$), then $x_t \ge 1$. In particular, \code{w} facet~$2$ ($3p + 8q \ge 6n - 1$, $D = 6, g = -1$) forces $q \ge 1$ unconditionally ($3 \le 4$), whereas \code{t3} facet~$2$ ($8p + 9q \ge 9n - 1$, $D = 9, g = -1$) does \emph{not} force $q \ge 1$ unconditionally because $(n,p,q) = (1,1,0)$ satisfies $8 \ge 8$ (verified as fail-closed control \code{Controls.lean}: \code{nc12\_t3\_g\_neg1\_no\_forced\_pos\_at\_n1}).
+  \item \textup{(Root $u_0 \ge 1$ upgrade.)} If $u_0 \ge 1$ (hence $u_r \ge 1$ for every $r$), then \emph{every} coordinate---whether $x_r = 0$ or $x_r \ge 1$---obeys the zero-inclusive tightened bound $x_r \le n - 1$. Consequently, $R \le S_{\mathrm{other}}(n - 1)$, and $x_t \ge 1$ is forced whenever $S_{\mathrm{other}} \le D$ and $D + g \ge 1$. This upgrades \code{t3} facet~$2$ ($8p + 9q \ge 9n - 1$) to force \emph{both} $p \ge 1$ and $q \ge 1$, and upgrades \code{f} facet~$3$ ($4p + 2q + t \ge 4n - 1$) to force $p \ge 1$, eliminating phantom $n_m = 1$ fresh classes at birth.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), if $x_t = 0$ then $D n + g \le S_{\mathrm{other}} n \le (D + \min(0, g-1))n \le D n + g - 1$ (using $n \ge 1$), contradiction. For (b), if $x_r = 0$ then $x_r + 1 = 1 \le n$, while if $x_r \ge 1$ then $n - x_r \ge u_r \ge u_0 \ge 1$, so $x_r \le n - 1$ unconditionally; then $x_t = 0$ gives $D n + g \le D(n - 1) = D n - D$, contradicting $D + g \ge 1$.
+\end{proof}
+
+Placing a single integer split \texttt{I 3 0} ($u_0 = 0$ versus $u_0 \ge 1$) at the root of each tree collapses the $u_0 = 0$ branch immediately (a singleton cost-$1$ type reduces directly to $S - 1$ orbits or closes in a single leaf at $S = 2$ and tiny subtrees at $S = 3, 4$) while unlocking Lemma~\ref{lem:forced-pos}(b) across the entire $u_0 \ge 1$ branch! Combining this root split with superlinear strong branching, active-aware \code{G}-branching (never branching on known-active or known-zero bits), and Farkas UNSAT-core hoisting yields a $109.69\times$ structural compression on $s = 4$ ($+2$) and brings both complete $s = 2$ ($+2$) and complete $s = 3$ ($+2$) trees cleanly inside Lean's default-heartbeat kernel, as quantified in Table~\ref{tab:compress}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact compression of the sharp $+2$ fixed-orbit proof trees (\texttt{indB = 0} throughout) relative to the uncompressed sharp $+2$ baseline on the exact same six-family menu and integer axioms.}
+\label{tab:compress}
+\small
+\begin{tabularx}{\textwidth}{@{}P{1.75cm}P{2.45cm}rrY@{}}
+\toprule
+\textbf{Orbit Count} & \textbf{Metric} & \textbf{Uncompressed} & \textbf{Compressed (This Work)} & \textbf{Compression / Tier} \\
+\midrule
+$s = 2$ ($+2$) & Leaves / Nodes / Wts & --- (in $s=4$) & $\mathbf{9}$ / $\mathbf{14}$ / $\mathbf{53}$ (max $32$) & \textbf{$100\%$ Lean kernel-verified} \\
+$s = 2$ ($+2$) & Depth / Max Classes & --- & $\mathbf{4}$ / $\mathbf{3}$ ($1$\code{I}, $1$\code{G}, $3$\code{M}) & \code{SharpCerts.lean} ($s=2$) \\
+\addlinespace[2pt]
+$s = 3$ ($+2$) & Leaves / Nodes / Wts & $2{,}765$ leaves & $\mathbf{297}$ / $\mathbf{376}$ / $\mathbf{3{,}304}$ & $\mathbf{9.31\times}$ (\textbf{$100\%$ Lean kernel}) \\
+$s = 3$ ($+2$) & Depth / Max Classes & --- & $\mathbf{10}$ / $\mathbf{5}$ ($1$\code{I}, $27$\code{G}, $51$\code{M}) & \code{SharpCerts.lean} ($s=3$) \\
+\addlinespace[2pt]
+$s = 4$ ($+2$) & Farkas Leaves & $5{,}132{,}943$ & $\mathbf{46{,}794}$ ($57{,}222$ nodes) & $\mathbf{109.69\times}$ ($8$-way Dual-ISA) \\
+$s = 4$ ($+2$) & Multiplier Weights & $100{,}270{,}686$ & $\mathbf{904{,}601}$ (max $6.09\times 10^{13}$) & $\mathbf{110.85\times}$ \\
+$s = 4$ ($+2$) & Compressed \code{.gz} Size & $254.85\text{ MB}$ & $\mathbf{2.34\text{ MB}}$ ($\mathbf{2.23\text{ MiB}}$) & $\mathbf{108.94\times}$ ($7.23\text{ MB}$ plain) \\
+$s = 4$ ($+2$) & Depth / Max Classes & $56$ / $9$ & $\mathbf{27}$ / $\mathbf{8}$ ($120$\code{I}, $6{,}359$\code{G}, $3{,}949$\code{M}) & $-29$ depth, $-1$ class \\
+$s = 4$ ($+2$) & Precompiled \code{-O3} & multi-s stream & $\mathbf{0.034\text{ s}}$ ($s=4$) / $\mathbf{0.065\text{ s}}$ (all) & $>100\times$ ($6$ certs + $24$ NCs) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Shifted Continuous Closure, Symmetry Companions, and All-\texorpdfstring{$s$}{s} Obstructions}
+\label{sec:s14}
+
+\subsection{Continuous \texorpdfstring{$\theta \le 3K/4$}{theta <= 3K/4} and shifted \texorpdfstring{$+s+1$}{+s+1} proofs for \texorpdfstring{$s = 3, 4$}{s = 3, 4}}
+\label{sec:s3s4-cont}
+
+While the sharp $+2$ trees of Section~\ref{sec:sharp} establish $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2$ directly for all integer instances at $s \in \{1, 2, 3, 4\}$, the continuous bound $\theta(\calH) \le 3K/4$ (Theorem~\ref{thm:main}(a)) and independent $+2s$ / $+s+1$ finite transfers (Theorem~\ref{thm:main}(c)) are established by homogeneous continuous prefix trees over the same six-family menu:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{$s = 3$ continuous closure:} \code{closure.cert} closes $\theta \le 3K/4$ with $35{,}594$ nodes ($8{,}187$ \code{G}, $2{,}364$ \code{M}, $25{,}043$ leaves, $257{,}714$ weights, depth $27$, $\le 6$ classes), transferring to $+6$ via Theorem~\ref{thm:rounding} or \code{residual.cert} ($144$ maximal / $1{,}240$ residual packet demands, $100\%$ kernel-reflected in \code{ResidualCert.lean}) and $+4$ via $100{,}172$ exact residue checks.
+  \item \emph{$s = 4$ continuous closure:} \code{four.cert.gz} introduces six pair thresholds $b_{ij} = \theta(\{i,j\})$ obeying $a_j \le b_{ij} \le a_i + a_j$ and $b_{ij} + b_{k\ell} > 3$ (normalized $K = 4$), closing $\theta \le 3K/4$ with $2{,}469{,}782$ main nodes ($1{,}849{,}663$ leaves, depth $43$, $\le 9$ classes). Lifting to $+5$ via six free post-hoc pair-price shift bits $e_P \in \{0,1\}$, the mandatory $+4(g-1)$ earlier-class allowance ($4{,}024$ prefix-sensitive leaves, \code{Farkas.lean}: \code{optimal\_pair\_shift\_le}, \code{m\_node\_first\_failure\_complete}, \code{Controls.lean}: \code{nc02\_earlier\_class\_d3\_n3\_witness}), and $18{,}910$ supplemental nodes yields $1{,}857{,}629$ terminal finite cases ($7{,}430{,}516$ residue checks), alongside a compact $1{,}395$-leaf positive-stratum proof.
+\end{itemize}
+
+\subsection{Symmetry-driven companion theorems: cyclic congestion and full \texorpdfstring{$S_4, S_5$}{S4, S5} orbits}
+\label{sec:sym}
+
+When the edge-type family enjoys coordinate-permutation symmetry, simpler arguments yield sharper slopes on positive profiles and full zero-inclusive closures for single orbits of $S_4$ ($s \le 24$) and $S_5$ ($s \le 120$).
+
+\begin{theorem}[Seven-Row Load and Transitive-Group Congestion Bounds]
+\label{thm:cyclic}
+Let $\calH$ be a complete positive-profile $P_7$ hypergraph on $m$ classes with all profiles of rank $K$ and minimum coordinate $L_i = \min_t p_i^t \ge 1$ in class $i$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item For any seven allowed profiles (with repetition) having column load $T_i$ in class $i$, $\theta(\calH) \le \max_i (T_i/3 - L_i)$ and $\tau(\calH) \le \max_i (\lceil T_i/3 \rceil - L_i)$. In particular, any family containing four profiles with every column sum at most $9K/8$ satisfies $\theta(\calH) \le 3K/4$ and $\tau(\calH) \le \lfloor 3K/4 \rfloor$.
+  \item For $G \le S_m$, let $b_7(G)$ be the minimum over all $7$-row tables of elements of $G$ of the maximum entry multiplicity in any column. If $\calH$ contains those seven permutations of a single seed profile, then $\theta(\calH) \le \frac{b_7(G)}{3} K$ and $\tau(\calH) \le \lceil b_7(G) K / 3 \rceil - 1$. In particular, for cyclic, dihedral, alternating, and every transitive subgroup of $S_4$ or $S_5$:
+  \[
+    \theta(\calH) \le \tfrac{2}{3} K,\;\; \tau(\calH) \le \lceil 2K/3 \rceil - 1 \;\; (m \in \{4,5,6\});
+    \qquad
+    \theta(\calH) \le \tfrac{1}{3} K,\;\; \tau(\calH) \le \lceil K/3 \rceil - 1 \;\; (m \ge 7).
+  \]
+  \item \textup{(Quantitative symmetry deficiency.)} Replacing rows of an ideal $b$-congestion table by permitted profiles with total column-load increase at most $E K$ yields $\theta(\calH) \le \frac{b + E}{3} K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), if $n_i \ge \lceil T_i/3 \rceil$ (resp.\ $T_i/3$) held in every class, the degree-$\le 3$ greedy balancing rule of Proposition~\ref{prop:menu} would produce a bad seven, contradicting $P_7$; depleting a failing class down to $L_i - 1$ gives the bound. For (b), $r \ge 4$ pointwise-disjoint permutations give $b_7 \le 2$ and $r \ge 7$ give $b_7 = 1$; every $C_m$ provides $m$ disjoint permutations, all $9$ transitive subgroups of $S_4$ contain a $4$-row disjoint set, and every transitive subgroup of $S_5$ contains a $5$-cycle. Part (c) replaces $b K$ by $(b + E) K$.
+\end{proof}
+
+\begin{theorem}[Full Single $S_4$ and $S_5$ Orbits, Zero-Inclusive]
+\label{thm:s4s5}
+Let $\calH$ be a complete $P_7$ hypergraph consisting of the full $S_m$-permutation orbit of a single nonzero nonnegative profile $q \in \Z_{\ge 0}^m$ of rank $K = \sum q_j$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item For $m = 4$ (arbitrary zero coordinates), $\theta(\calH) \le 3K/4$ and $\tau(\calH) \le \lfloor 3K/4 \rfloor + 4$.
+  \item For $m = 5$ (arbitrary zero coordinates), $\theta(\calH) \le 3K/4$ (strictly $< 3K/4$ on supports $3$ and $4$) and $\tau(\calH) \le \lfloor 3K/4 \rfloor + 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline and certificate summary]
+Sorting $0 \le q_1 \le \dots \le q_m$ and $n_1 \le \dots \le n_m$ gives $\theta(\calH) = \min_{q_h > 0}(\sum_{j=1}^h n_j - h q_h)$ and $\tau(\calH) = \min_{q_h > 0}(\sum_{j=1}^h n_j - h q_h + h)$. Supports $1$ and $2$ violate $P_7$ immediately (three disjoint edges or $\binom{4}{2} = 6$ pair-supported edges with no two-class cover), while full support falls under Theorem~\ref{thm:cyclic}(b). Support $3$ for $m = 4$ closes via a $349$-node rational tree ($262$ leaves, $1{,}048$ residue duals, max relaxed excess $161/48 < 4$). Supports $3$ and $4$ for $m = 5$ close via $3 + 9 = 12$ degree-$\le 3$ permutation tables ($13 + 37 = 50$ rational duals, max affine intercepts $341/360 < 1$ and $71/80 < 1$).
+\end{proof}
+
+\subsection{Exact obstructions against naive all-\texorpdfstring{$s$}{s} generalizations}
+\label{sec:obstructions}
+
+Why does settling Conjecture~\ref{conj:plus-two} (or even $\tau(\calH) \le \lfloor 3K/4 \rfloor + O(1)$) for all complete $s$-orbit $P_7$ hypergraphs ($s \ge 5$) require genuinely new structural ideas beyond the $s \le 4$ machinery? Three exact negative laws rule out direct capacity-contraction restoration, pooled-unit contraction, and induction from proper subset-cost tables.
+
+\begin{theorem}[Exact $2s$ Contraction-Restoration Obstruction]
+\label{thm:obs-2s}
+For every integer $s \ge 2$ and every integer $b \ge 1$, there exists a uniform, strictly positive complete $s$-orbit $P_7$ hypergraph $\calH$ (in which every seven edges admit a $1$-point cover) whose coordinates all remain valid after contracting every class capacity by $1$, yet
+\[
+  \theta(n - 1) \;=\; s(b - 1),
+  \qquad
+  \theta(n) \;=\; s b,
+  \qquad
+  \tau(n) \;=\; s(b + 1),
+\]
+so the restoration loss $\tau(n) - \theta(n - 1) = 2s$ is exact.
+\end{theorem}
+
+\begin{proof}
+Set $L = s(b + 1)$. Take $s$ private classes $0, \dots, s - 1$ of capacity $2L + 1$ and one common class $s$ of capacity $16L$. Define type $t \in [s]_0$ by $p_t^t = 2L + 1 - b$, $p_j^t = 1$ for $j \in [s]_0 \setminus \{t\}$, and $p_s^t = 14L$ (uniform rank $K = 16L + s - b$, every coordinate $\le n_i - 1$). Any seven edges omit at most $14L < 16L$ vertices in class $s$ and thus share a common vertex. Assigning each $t$ to class $t$ yields $C_0(n-1) = s(b-1)$, $C_0(n) = sb$, $C_1(n) = s(b+1)$, whereas any non-diagonal assignment incurs a single-class payment $\ge 2L - 1 > s(b+1)$.
+\end{proof}
+
+\begin{theorem}[Pooled-Unit Contraction Obstruction ($s \ge 22$ Fractional, $s \ge 8$ Integral)]
+\label{thm:obs-pooled}
+For every $s \ge 7$, there exists a uniform complete $s$-orbit $P_7$ hypergraph $\calH_s$ on $\binom{s}{7}$ classes of capacity $2$ and rank $K = \binom{s-1}{6}$ such that every legal contraction $n_J \mapsto n_J - \delta_J$ ($\delta_J \in [0, 1]$) eliminating even monochromatic continuous bad sevens requires total contraction
+\[
+  \sum_J \delta_J \;>\; \frac{1}{4}\left\lceil \frac{s}{7} \right\rceil
+  \quad\text{(fractional)},
+  \qquad
+  \sum_J \delta_J \;\ge\; \left\lceil \frac{s}{7} \right\rceil
+  \quad\text{(integral)}.
+\]
+Thus a single pooled unit of contraction ($\sum_J \delta_J \le 1$) fails integrally for every $s \ge 8$ and fails even with arbitrary fractional allocation for every $s \ge 22$.
+\end{theorem}
+
+\begin{proof}
+Index classes by $7$-subsets $J \subseteq [s]_0$ with $n_J = 2$ and $p_J^t = \mathbf{1}[t \in J]$. Any seven edges involve at most seven types, covered by the two vertices of one containing class $J$, so $P_7$ holds. On seven repeats of type $t$, continuous bad-seven feasibility in a contracted class $n'_J \in [1, 2]$ is equivalent to $n'_J \ge 7/4$ (mass $1/4$ on each Fano line for sufficiency; mean missing size $\ge 3$ for necessity). Eliminating every monochromatic bad seven requires $\delta_J > 1/4$ (resp.\ $\delta_J = 1$) on a set of $7$-subsets covering $[s]_0$, hence on at least $\lceil s/7 \rceil$ classes.
+\end{proof}
+
+\begin{theorem}[Monotone Subset-Cost Universality and Proper-Cost Indistinguishability]
+\label{thm:obs-univ}
+Fix $s \ge 2$ and let $U = [s]_0$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Universality near $3/4$.)} Let $w : 2^U \to \Q_{\ge 0}$ be any monotone set function with $w(\varnothing) = 0$, $w(A) > 0$ for all nonempty $A$, and $w(U) = 1$. For arbitrarily large integers $m$, there exists a uniform complete $s$-orbit $P_7$ hypergraph with exact raw finite block costs $c_1(A) = 3m\,w(A)$ simultaneously for every nonempty $A \subseteq U$ (and $c_0(A) = c_1(A) - 1$). If the partition closure of $w$ at $U$ equals $1$, then $\tau(\calH)/K \to 3/4$ as $m \to \infty$.
+  \item \textup{(Proper-cost indistinguishability.)} For every $s \ge 2$, there exist two uniform complete $s$-orbit templates of the exact same rank $K = 4m + 2^{s-1} - 1$ whose raw costs $c_1(S), c_0(S)$ and partition closures $F_1(S), F_0(S)$ agree identically on \emph{every} nonempty proper subset $S \subsetneq U$, yet the first satisfies $P_7$ with $\tau = 3m < 3K/4$ while the second violates $P_7$ and has $\tau = sD > 3K/4$ and $\theta = s(D-1) > 3K/4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), clear denominators of $w$ with $m$, take one common class of capacity $7m - 1$ with demand $4m$ for every type (which already guarantees $P_7$ by Example~\ref{ex:sharp34}), and one auxiliary class of capacity $3m\,w(S)$ per nonempty $S \subseteq U$ where $t \in S$ demands $1$ (uniform rank $K = 4m + 2^{s-1}$); monotonicity gives $c_1(A) = 3m\,w(A)$. For (b), set $D = 3 \cdot 2^s$ and $3m = (s - 1)D$, use identical proper auxiliary classes of capacity $D\abs{S}$ ($S \subsetneq U$), and set the common class capacity to $7m - 1$ in Template~1 versus $4m + sD - 1$ in Template~2; every proper subset achieves cost $D\abs{S}$ identically in both, while Template~2 admits a single-profile bad seven via $m$ Fano copies in the common class plus disjoint singletons in each active auxiliary class.
+\end{proof}
+
+Theorem~\ref{thm:obs-univ} rules out raw subadditivity, submodularity, uncrossing, $3+3$-only terminal sufficiency, bounded fractional partition-cover integrality gap, and induction solely from proper subset costs. On the positive side, partition closure still admits a uniform $\le 3$-block global separation certificate for every fixed $s \ge 2$:
+
+\begin{proposition}[Uniform $\le 3$-Block Partition-Closure Certificate]
+\label{prop:3block}
+Let $s \ge 2$ and $h = \lfloor s/2 \rfloor$. Then $F_d(U) > \lambda$ iff there exist nonnegative inclusion-monotone $u_S$ ($\abs{S} \le h$, $u_\varnothing = 0$) satisfying: (1) $u_S \le u_A + u_{S \setminus A}$ and $u_S \le c_d(S)$ for $\abs{S} \le h$; (2) $c_d(B) + u_{U \setminus B} > \lambda$ for $\abs{B} > h$; and (3) $\sum_{B \in \calP} u_B > \lambda$ for every partition $\calP$ of $U$ into blocks of size $\le h$ whose pairwise sums exceed $h$. Every terminal partition in \textup{(3)} has at most three blocks ($1, 1, 3, 15, 25, 175, 315$ labeled terminal tests for $s = 2,\dots,8$; \code{Model.lean}: \code{uniform\_three\_block\_terminal}).
+\end{proposition}
+
+\begin{proof}
+Necessity sets $u_S = F_d(S)$. For sufficiency, greedily merge any two blocks of combined size $\le h$; a terminal partition cannot have $\ge 4$ blocks since its two smallest blocks would sum to at most $s/2 \le h$.
+\end{proof}
+
+Figure~\ref{fig:frontier} contrasts the exact sharp $+2$ frontier ($c^*(1..4) = +2$ matching $c^*(s) \ge +2$) against the shifted $+s+1$ and $+2s$ walls, and plots the $9.31\times$ and $109.69\times$ structural certificate compressions across $s = 2, 3, 4$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  % Left panel: Sharp +2 frontier vs +s+1 and +2s walls
+  \begin{axis}[
+    name=ax1,
+    width=6.65cm, height=5.55cm,
+    xlabel={Number of complete orbits $s$},
+    ylabel={Additive constant over $\lfloor 3K/4 \rfloor$},
+    xmin=0.5, xmax=8.5,
+    ymin=-3.2, ymax=34,
+    xtick={1,2,3,4,5,6,7,8},
+    ytick={0,4,8,12,16,20,24,28,32},
+    grid=major,
+    grid style={dashed, gray!28},
+    legend pos=north west,
+    legend style={font=\tiny, fill=white, fill opacity=0.95, draw=gray!50, cells={anchor=west}, inner sep=2pt},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title={\footnotesize\bfseries (a) Exact Sharp $+2$ Frontier vs.\ Walls},
+    title style={yshift=4pt}
+  ]
+    % 2s wall
+    \addplot[colRed, thick, dashed, mark=triangle*, mark size=2pt]
+      coordinates {(1,2) (2,4) (3,6) (4,8) (5,10) (6,12) (7,14) (8,16)};
+    \addlegendentry{Cond.\ $+2s$ / Thm.~\ref{thm:obs-2s} wall}
+
+    % Earlier shifted s+1 ladder
+    \addplot[colAmber, thick, dashdotted, mark=square*, mark size=1.8pt]
+      coordinates {(1,2) (2,3) (3,4) (4,5)};
+    \addlegendentry{Shifted $N=n-1$ ($+s+1$)}
+
+    % Universal lower bound c*(s) >= +2 & Conjecture 1
+    \addplot[colBlue, thick, dotted]
+      coordinates {(4,2) (5,2) (6,2) (7,2) (8,2)};
+    \addlegendentry{Thm.~\ref{thm:lower} ($c^*\!\ge\!+2$) / Conj.~1}
+
+    % Exact sharp c*(1..4) = +2
+    \addplot[colTeal, very thick, mark=*, mark size=2.6pt]
+      coordinates {(1,2) (2,2) (3,2) (4,2)};
+    \addlegendentry{Exact $c^*(1..4) = +2$ (Thm.~\ref{thm:main})}
+
+    \node[font=\scriptsize, colTeal, anchor=north] at (axis cs:2.5,1.35) {$+2$ exact};
+    \node[font=\scriptsize, colBlue, anchor=south] at (axis cs:6.5,2.35) {$s\ge 5$ open};
+  \end{axis}
+
+  % Right panel: Certificate leaf-count compression (log scale)
+  \begin{axis}[
+    at={(ax1.east)}, anchor=west, xshift=1.85cm,
+    width=6.65cm, height=5.55cm,
+    ybar=5pt,
+    bar width=14pt,
+    ymode=log,
+    log origin=infty,
+    ymin=1, ymax=80000000000,
+    xmin=1.45, xmax=5.05,
+    xtick={2,3,4},
+    xticklabels={$s = 2$, $s = 3$, $s = 4$},
+    xlabel={Number of orbits $s$ (sharp $+2$)},
+    ylabel={Farkas proof-tree leaves (log scale)},
+    grid=major,
+    grid style={dashed, gray!28},
+    legend pos=north west,
+    legend style={font=\tiny, fill=white, fill opacity=0.95, draw=gray!50, cells={anchor=west}},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title={\footnotesize\bfseries (b) $109.69\times$ Structural Compression},
+    title style={yshift=4pt}
+  ]
+    % Uncompressed baseline (s=3, s=4)
+    \addplot[draw=colRed, fill=colRedFill, thick]
+      coordinates {(3,2765) (4,5132943)};
+    \addlegendentry{Baseline}
+
+    % Compressed sharp +2 (This work)
+    \addplot[draw=colTeal, fill=colTealFill, thick]
+      coordinates {(2,9) (3,297) (4,46794)};
+    \addlegendentry{This work ($u_0\!\ge\!1$)}
+
+    \node[font=\scriptsize, colTeal, anchor=south] at (axis cs:2.05,14) {$9$ (Lean)};
+    \node[font=\scriptsize, colRed, anchor=south] at (axis cs:2.79,4000) {$2{,}765$};
+    \node[font=\scriptsize, colTeal, anchor=south] at (axis cs:3.21,400) {$297$};
+    \node[font=\scriptsize, colBlue, anchor=south] at (axis cs:3.00,45000) {$9.31\times$};
+    \node[font=\scriptsize, colRed, anchor=south] at (axis cs:3.80,7500000) {$5.13\text{M}$};
+    \node[font=\scriptsize, colTeal, anchor=south] at (axis cs:4.21,65000) {$46.8\text{k}$};
+    \draw[-{Stealth[length=4.5pt,width=3.5pt]}, colBlue, thick]
+      (axis cs:3.96,3000000) -- (axis cs:4.16,950000);
+    \node[font=\scriptsize, colBlue, anchor=south] at (axis cs:4.44,1600000) {$109.69\times$};
+  \end{axis}
+\end{tikzpicture}
+\caption{Flagship sharp $+2$ breakthrough and structural certificate compression. \textup{(a)}~Exact sharpness $c^*(1) = c^*(2) = c^*(3) = c^*(4) = +2$ matching the universal Fano-parity lower bound $c^*(s) \ge +2$ and Conjecture~\ref{conj:plus-two}, contrasted against the shifted $+s+1$ ladder and the $+2s$ transfer/contraction-restoration wall (Theorem~\ref{thm:obs-2s}). \textup{(b)}~Log-scale leaf compression achieved by the root $u_0 \ge 1$ split and $g = -1$ forced-positivity upgrade ($9.31\times$ on $s = 3$ into Lean's kernel; $109.69\times$ on $s = 4$ from $5{,}132{,}943$ to $46{,}794$ leaves).}
+\label{fig:frontier}
+\end{figure}
+
+\section{Dual-ISA Verification Architecture, Pure-\texorpdfstring{\code{Init}}{Init} Lean~4.37.0 Formalization, and Trust Boundary}
+\label{sec:verify}
+
+All theorems, local tables, and compressed certificate trees in this manuscript are backed by a unified Dual-ISA (\code{x86\_64} and \code{aarch64} Linux) verification suite combining a monolithic $230$-theorem pure-\code{Init} Lean~4.37.0 formalization (\code{FixedOrbitP7}) with an $8$-way bit-identical exact-integer C++20 \code{\_\_int128} and pure-stdlib Python verifier suite.
+
+\subsection{Pure-\texorpdfstring{\code{Init}}{Init} Lean~4.37.0 formalization (\texorpdfstring{\code{FixedOrbitP7}}{FixedOrbitP7}: 230/230 theorems across 12 modules)}
+\label{sec:lean}
+
+The standalone Lean~4.37.0 library \code{FixedOrbitP7} comprises $6{,}717$ lines of proof code across twelve modules (plus root aggregator \code{FixedOrbitP7.lean} and $1:1$ axiom audit \code{Audit.lean}), built with \emph{zero} Mathlib imports, zero \code{sorry}, zero custom axioms, zero \code{native\_decide}, and zero compiler warnings. Every one of its $230$ declared public theorems is audited in \code{Audit.lean} via \texttt{\#print axioms}, with all dependencies strictly within \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}. Both the compiler build and the independent external kernel replay \texttt{lake env leanchecker {-}{-}fresh Audit} pass unconditionally on both \code{x86\_64} Linux ($258.208\text{ s}$ build, $618.551\text{ s}$ \code{--fresh}, $898.296\text{ s}$ full Dual-ISA suite wall time) and \code{aarch64} Linux ($61.721\text{ s}$ build, $64.391\text{ s}$ \code{--fresh}, $138.271\text{ s}$ full wall time), producing bit-identical summary digest \code{70a1a76825146547...} across both ISAs. Table~\ref{tab:lean} records the exact disk-verified module-by-module inventory ($19 + 25 + 40 + 23 + 4 + 4 + 22 + 35 + 22 + 13 + 5 + 18 = 230$ theorems).
+
+\begin{table}[htbp]
+\centering
+\caption{Monolithic pure-\code{Init} Lean~4.37.0 library \code{FixedOrbitP7} ($230/230$ public theorems across $12$ modules, $6{,}717$ lines, $1:1$ \code{Audit.lean} parity, zero Mathlib/\code{sorry}/\code{axiom}/\code{native\_decide}/warnings, unconditional \texttt{lake env leanchecker {-}{-}fresh Audit} PASS on both \code{x86\_64} and \code{aarch64} Linux).}
+\label{tab:lean}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.25cm}rrY@{}}
+\toprule
+\textbf{Module (\code{FixedOrbitP7/})} & \textbf{Thms} & \textbf{Lines} & \textbf{Key Mechanized Results} \\
+\midrule
+\code{Model.lean} & $19$ & $356$ & Complete $s$-orbit model, exact $\tau(\calH)=\min_f C_1(f)$, real \code{cover\_subadditive} via capped \code{addCovers}, duplicate-type invariance, $\le 3$-block terminal partition, rank-drop staircase, cheap reduction, residue margins. \\
+\addlinespace[1.0pt]
+\code{SafeProjection.lean} & $25$ & $479$ & $3$-color minimal-mask restoration, unequal-pool fit $n_i \ge 3p_i^{\max}$ with zeros, explicit $\tau$-jump counterexample \code{(d,5d)/(3d,8d)}, $\le 3s$ active-class bound under $3K < 4n_i$. \\
+\addlinespace[1.0pt]
+\code{Rounding.lean} & $40$ & $1{,}054$ & \textbf{Complete formal proof} of sharp $7$-row binary-cover $\le \lceil\gamma\rceil + 1$ rounding (all $c=0..7$ incl.\ $c=4$ $\mathrm{STS}(7)$), Fano tightness, $+2s$/$+6s$ arithmetic transfer wrappers. \\
+\addlinespace[1.0pt]
+\code{Constructions.lean} & $23$ & $236$ & Pairwise compatibility and shifted finite gains for all $6$ menu rules plus $+4(g-1)$ first-failure equivalence (\code{first\_failure\_iff}). \\
+\addlinespace[1.0pt]
+\code{SmallOrbits.lean} & $4$ & $233$ & Algebraic core contradictions for $s=1$ ($+2$) and $s=2$ ($+3$) from explicit heavy-class/Switched-failure integer hypotheses + $7m-1$ \code{Nat} identities. \\
+\addlinespace[1.0pt]
+\code{ResidualCert.lean} & $4$ & $268$ & \textbf{$100\%$ kernel-reflected verification} of all $144$ maximal demands / $1{,}240$ cases of \code{residual.cert}. \\
+\addlinespace[1.0pt]
+\code{Farkas.lean} & $22$ & $543$ & Reflected finite/continuous Farkas soundness, $6$-bit pair-shift soundness, \code{G}/\code{M} completeness with $+4(g-1)$, concrete real-leaf kernel checks. \\
+\addlinespace[1.0pt]
+\code{SharpLowerBound.lean} & $35$ & $1{,}293$ & \textbf{Zero-LP $3$-Obstruction Combinatorial Fano Rigidity} (\code{combinatorial\_fano\_rigidity}) + universal all-$s$ Fano-parity $P_7$ sharpness (\code{fano\_parity\_p7\_sharp}, \code{universal\_sharp\_plus2\_lower\_bound}) directly from $7$-bit missing masks. \\
+\addlinespace[1.0pt]
+\code{SharpConstructions.lean} & $22$ & $628$ & $K \ge 9$ bisection, unshifted \code{t3}/\code{w}/\code{f} packets, \textbf{$100\%$ kernel-reflected $104$ \code{switch} ($n \le 13$) and $173$ \code{balance} ($90$ $b=4$ + $83$ $b=6$)}, Balanced $4$-Last-Row \code{h}, inductive $s=2\to 4$ bound, \code{forced\_pos\_exact} \& \code{forced\_pos\_u0\_ge1}. \\
+\addlinespace[1.0pt]
+\code{SharpTree.lean} & $13$ & $705$ & Pure-\code{Init} executable \code{checkSharpTree} verifier + full tree-level soundness theorem \code{checkSharpTree\_unsat} over \code{SharpCounterexample} (\code{L}/\code{G}/\code{M}/\code{I} + $u_0 \ge 1$). \\
+\addlinespace[1.0pt]
+\code{SharpCerts.lean} & $5$ & $773$ & \textbf{$100\%$ inside-kernel verification} of complete $s=2$ ($+2$) ($9$ leaves, \code{s2\_sharp\_plus2\_unsat}), complete $s=3$ ($+2$) ($297$ leaves, compositional \code{checkState\_nodeG/M/I}, \code{s3\_sharp\_plus2\_unsat}), and a real $3$-leaf $s=4$ ($+2$) \texttt{G 0 14} subtree. \\
+\addlinespace[1.0pt]
+\code{Controls.lean} & $18$ & $149$ & $18/18$ genuine fail-closed controls (\code{nc01}--\code{nc18}): $\mathrm{PG}(2,2)$, D3 $n=3$, $\tau$-jump, $K_{3,2}$, $4$ Farkas rejections, $s=5$ tie, exact-$7$ trap, $+1$ failure at $t=2$, $g=-1$ forced-positivity boundary (\code{nc12}), tampered \code{SharpLeaf}/\code{SharpTree}/\code{balance} rejections, and $7t+3$ $P_7$-breaking witness (\code{nc18}). \\
+\midrule
+\textbf{Total (\code{FixedOrbitP7})} & $\mathbf{230}$ & $\mathbf{6{,}717}$ & \textbf{$100\%$ \code{Audit.lean} parity; Dual-ISA \code{x86\_64} $=$ \code{aarch64} \texttt{leanchecker {-}{-}fresh} PASS.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dual-ISA 8-way bit-identical exact-integer verification and 42 fail-closed controls}
+\label{sec:cpp}
+
+All six sharp $+2$ certificates---\code{certs/balance} ($173$ records: $90$ $b=4$, $83$ $b=6$), \code{certs/switch} ($104$ entries, $n \le 13$), \code{certs/local7} ($2{,}717$ entries, $n \le 21$), \code{certs/s2\_sharp\_9.cert} ($9$ leaves, $53$ weights), \code{certs/s3\_sharp\_297.cert} ($297$ leaves, $3{,}304$ weights), and \code{certs/s4\_sharp\_46794.cert.gz} ($46{,}794$ leaves, $904{,}601$ weights, $57{,}222$ nodes, \texttt{indB = 0})---are independently verified by a solver-free C++20 \code{\_\_int128} verifier (\code{verify\_sharp\_plus2.cpp}) compiled in three distinct safety modes (\code{-O3}, \texttt{UBSan+\_GLIBCXX\_DEBUG}, and \texttt{ASan+UBSan}) together with an independent arbitrary-precision pure-stdlib Python verifier (\code{verify\_independent.py}) across \emph{both} \code{x86\_64} Linux (compile+run $3.978\text{ s}$, $5.905\text{ s}$, $9.571\text{ s}$; Python $1.227\text{ s}$) and \code{aarch64} Linux (compile+run $2.090\text{ s}$, $3.796\text{ s}$, $5.007\text{ s}$; Python $0.731\text{ s}$). Once compiled, the standalone \code{-O3} binary verifies \code{s4\_sharp\_46794.cert} in $0.034\text{ s}$ and all six certificates plus $24$ controls in $0.065\text{ s}$.
+
+All six C++20 builds emit byte-for-byte identical JSON reports (\code{cpp\_json\_sha256} prefix \code{d239403dcf24...}), matching both Python runs (\code{py\_json\_sha256} prefix \code{e5a42c226d53...}) for exact $8$-way Dual-ISA parity, alongside $392$ sharpness split checks ($t = 2..50$, $s = 1..8$) and $24/24$ genuine fail-closed C++20 controls (\code{nc01}--\code{nc24}: tampered weights, unsorted or out-of-range row indices, nonpositive dual constants, negative variable coefficients, truncated or trailing-garbage trees, malformed \code{G}/\code{M}/\code{I} nodes, tampered real $s = 4$ leaf weight, and corrupted \code{balance}/\code{switch}/\code{local7} records). Together with the $18$ kernel-checked controls in \code{Controls.lean}, the unified sharp $+2$ artifact passes $42/42$ fail-closed controls. Table~\ref{tab:cpp} summarizes the full verification ledger alongside the companion shifted, symmetry, safe-projection, and obstruction suites.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-integer Dual-ISA $8$-way verification ledger for the sharp $+2$ certificates and companion suites (solver-free verification; every negative control failed cleanly with an explicit rejection).}
+\label{tab:cpp}
+\small
+\begin{tabularx}{\textwidth}{@{}P{2.65cm}P{3.95cm}P{4.10cm}Y@{}}
+\toprule
+\textbf{Artifact / Scope} & \textbf{Independent Verifiers} & \textbf{Verified Exact Counts} & \textbf{Fail-Closed Controls} \\
+\midrule
+Sharp $+2$ Dual-ISA suite (\code{balance}, \code{switch}, \code{local7}, \code{s2}, \code{s3}, \code{s4}) &
+Dual-ISA (\code{x86\_64} $=$ \code{aarch64}) $8$-way: C++20 \code{\_\_int128} (\code{-O3}, \code{UBSan+\_GLIBCXX\_DEBUG}, \code{ASan+UBSan}) $+$ pure-stdlib Python; $s=2,3$, \code{balance}, \code{switch} also in Lean &
+\code{balance}: $173$ ($90$+$83$); \code{switch}: $104$; \code{local7}: $2{,}717$; $s=2$: $9$ leaves ($53$ wts); $s=3$: $297$ leaves ($3{,}304$ wts); $s=4$: $46{,}794$ leaves ($904{,}601$ wts, $57{,}222$ nodes, \code{indB=0}); $392$ split checks &
+$24$ C++20 (\code{nc01}--\code{nc24}) $+$ $18$ Lean (\code{nc01}--\code{nc18}) $= \mathbf{42}$ Dual-ISA controls \\
+\addlinespace[3pt]
+Shifted $+s+1$ \& continuous suite (\S\ref{sec:s3s4-cont}) &
+Dual-ISA $6$-way C++20 \code{\_\_int128} + cross-checks (\code{four.py}, \code{four.cpp}, \code{audit.cpp}); \code{residual.cert} in Lean &
+$s=3$: $35{,}594$ nodes, $25{,}043$ leaves ($100{,}172$ checks); $s=4$: $2{,}469{,}782+18{,}910$ nodes, $1{,}857{,}629$ terminal leaves ($7{,}430{,}516$ checks); \code{residual}: $144/1{,}240$ &
+$18$ C++20 + Lean \code{nc01}--\code{nc10} \\
+\addlinespace[3pt]
+$S_4$ / $S_5$ single orbits \& compact pos.\ $s=4$ (\S\ref{sec:sym}) &
+Python exact \code{Fraction} (\code{verify\_zero.py}, \code{verify\_finite\_zero.py}, \code{verify\_five.py}, \code{verify\_four.py}) &
+$S_4$: $349$ nodes, $262$ leaves, $1{,}048$ duals; $S_5$: $12$ tables, $50$ duals; compact pos.\ $s=4$: $1{,}395$ leaves ($5{,}580$ checks) &
+$27$ corruption \& failure-mode controls \\
+\addlinespace[3pt]
+Safe projection \& subset-cost suite (\S\ref{sec:proj}, \S\ref{sec:obstructions}) &
+Lean (\code{SafeProjection.lean}, \code{Model.lean}) + Python \code{Fraction} + C++20 \code{-O3}/\code{ASan+UBSan} &
+$301$ partitions, $8{,}169$ checks, $2{,}376$ LP vertices; $17{,}576$--$43{,}280$ profiles; terminal counts $s=2..8$ ($1,1,3,15,25,175,315$) &
+$87$ safe-proj.\ + $27$ subset-cost + Lean \code{nc03}--\code{nc04} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Explicit trust boundary and honest scope disclosures}
+\label{sec:scope}
+
+To eliminate any ambiguity about what is kernel-proved inside Lean~4.37.0 versus checked by $8$-way exact-integer Dual-ISA C++20/Python or established in prose, we record four explicit scope boundaries:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item \emph{100\% inside the Lean~4.37.0 kernel ($230/230$ theorems):} The zero-LP $3$-Obstruction Combinatorial Fano Rigidity proof of $c^*(s) \ge +2$ directly from $P_7$ missing-mask definitions (\code{SharpLowerBound.lean}), all $104$ \code{switch} ($n \le 13$) and $173$ \code{balance} ($b = 4, 6$) records plus the $K \ge 9$, unshifted \code{t3}/\code{w}/\code{f}, Balanced $4$-Last-Row \code{h}, and $g = \pm 1$ / $u_0 \ge 1$ forced-positivity theorems (\code{SharpConstructions.lean}), the complete $s = 2$ ($+2$) ($9$-leaf) and complete $s = 3$ ($+2$) ($297$-leaf) proof trees plus a real $3$-leaf $s = 4$ ($+2$) subtree (\code{SharpCerts.lean}) and full tree-level soundness \code{checkSharpTree\_unsat} (\code{SharpTree.lean}), full $7$-row rounding (\code{Rounding.lean}), unequal-pool safe projection (\code{SafeProjection.lean}), real complete-orbit subadditivity via \code{addCovers} (\code{Model.lean}), \code{residual.cert} ($144/1{,}240$, \code{ResidualCert.lean}), and $18/18$ fail-closed controls (\code{Controls.lean}).
+  \item \emph{Verified $8$-way outside the Lean kernel (bridged to Lean soundness):} The exhaustive $46{,}794$-leaf $s = 4$ ($+2$) proof tree (\code{s4\_sharp\_46794.cert.gz}) and the $2{,}717$-entry \code{local7} (\code{F421}) table are verified $8$-way by Dual-ISA C++20 \code{\_\_int128} and pure-stdlib Python bridged directly to Lean's kernel-proved \code{checkSharpTree\_unsat}, \code{f421\_unshifted\_packets}, and \code{s4\_sharp\_sample\_subtree\_kernel\_verified}; they are \emph{not} replayed in full inside the Lean kernel.
+  \item \emph{Prose bridge to integer contracts:} Global assembly from a hypergraph $P_7$ violation (combining \code{balance}, \code{switch}, \code{local7}, and the six menu rules) into the abstract \code{SharpCounterexample} integer-environment contract of \code{SharpTree.lean}---as well as the $P_7$-to-hypothesis bridges for \code{SmallOrbits.lean} and \code{Rounding.lean}'s \code{transfer\_*} arithmetic wrappers---remains in the mathematical exposition (Sections~\ref{sec:menu}--\ref{sec:sharp}). Companion symmetry ($S_4/S_5$) and obstruction checks also remain outside Lean.
+  \item \emph{Property $P_7$ convention and open frontier:} Throughout this paper, $P_7$ denotes the standard \emph{at-most-$7$} convention (every subfamily of at most $7$ edges has a transversal of size at most $2$, permitting repetitions). Under the weaker \emph{exact-$7$ distinct edges} convention, Theorem~\ref{thm:main} holds whenever $\abs{\calH} \ge 7$, whereas $\abs{\calH} \le 6$ admits $\tau(\calH) \le 6$ (tight at $K = 1$ on six singletons, \code{nc10\_exact7\_six\_singletons\_trap}). Safe projection proves monotonicity $\tau(\calH') \ge \tau(\calH)$ rather than equality (\code{nc03\_safe\_projection\_tau\_jump}), and $\le 3s$ requires $3K < 4 n_i$ (not assumed by $s = 1..4$). Complete $s$-orbit $P_7$ hypergraphs for $s \ge 5$, unrestricted Conjecture~\ref{conj:plus-two}, and Erd\H{o}s Problem~\#644 remain open.
+\end{enumerate}
+
+\section{Concluding Remarks and Open Frontier}
+\label{sec:conclusion}
+
+We have determined the exact sharp transversal bound $\tau(\calH) \le \lfloor 3K/4 \rfloor + 2$ ($c^*(1) = c^*(2) = c^*(3) = c^*(4) = +2$) and unconditional continuous closure $\theta(\calH) \le 3K/4$ for complete $s$-orbit $P_7$ hypergraphs at $s \in \{1, 2, 3, 4\}$ on an arbitrary finite number of vertex classes with arbitrary zero coordinates and unequal ranks $\le K$, matched by the universal all-$s$ Fano-parity lower bound $c^*(s) \ge +2$ proved from first principles without LP theory. The root $u_0 \ge 1$ split and upgraded $g = -1$ forced-positivity propagation compress the $s = 4$ ($+2$) proof tree by $109.69\times$ ($5{,}132{,}943 \to 46{,}794$ leaves, $2.23\text{ MiB}$ \code{.gz}, $0.034\text{ s}$ \code{-O3} verify) and bring the complete $s = 2$ ($+2$) and $s = 3$ ($+2$) trees inside the pure-\code{Init} Lean~4.37.0 kernel within a $230$-theorem, Dual-ISA \texttt{leanchecker {-}{-}fresh Audit}-verified library.
+
+Three concrete directions define the immediate frontier:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em,itemsep=2pt]
+  \item \emph{The $s = 5$ sharp $+2$ target:} Proposition~\ref{prop:3block} shows that $s = 5$ ($h = 2$) requires $15$ labeled terminal $1+2+2$ tests together with $3+2$ large-block guards, and extending the Balanced $4$-Last-Row \code{h} table beyond $b = 4$ (where the companion $b = 6$ table of $83$ records in \code{certs/balance} already provides the first step) together with the root $u_0 \ge 1$ forced-positivity engine makes $s = 5$ the immediate finite test of Conjecture~\ref{conj:plus-two}.
+  \item \emph{All-$s$ complete orbits and unrestricted Conjecture~\ref{conj:plus-two}:} Determining whether $c^*(s) = +2$ persists for all $s \ge 5$, whether $\theta(\calH) \le 3K/4$ holds for every fixed $s \ge 1$, and whether the uniform $+2$ ceiling holds for \emph{all} finite $P_7$ hypergraphs (strengthening Erd\H{o}s Problem~\#644) remain completely open.
+  \item \emph{Full inside-kernel reflection of $s = 4$ ($+2$) and end-to-end $P_7$ assembly:} With the complete $297$-leaf $s = 3$ ($+2$) tree, all $104$ \code{switch} and $173$ \code{balance} records, and the zero-LP Fano-rigidity lower bound now kernel-verified in pure-\code{Init} Lean~4.37.0, mechanizing the remaining prose bridge to \code{SharpCounterexample} and reflecting the compressed $46{,}794$-leaf $s = 4$ ($+2$) tree and $2{,}717$-entry \code{local7} table inside Lean are clean engineering milestones.
+\end{enumerate}
+
+\FloatBarrier
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
